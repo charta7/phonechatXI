@@ -14,6 +14,9 @@ Mostly phone-side changes and fixes. A few things change in the addon or what it
 - New `/pchat server` setting (also in the `/pchat` window): CatsEyeXI, the default, or Other server. Other server only turns things off: no `!` server commands (the Server tab is hidden, and the addon and the bridge both refuse them), and no CatsEye-only alerts (Populox ventures, Party Finder ads, Auction House sales, Summit of the Stars). Chat, tells, emotes and bazaar visits are unchanged. Nothing new is read or sent on either setting, and CatsEyeXI players see no change.
 - The setting is kept in `addon-settings.txt`, which the bridge now reads to know which server you picked. Switching takes effect within a few seconds, and the phone page follows without a reload. Settings > Connection shows which one is on.
 
+### Status bar
+- The phone's status bar is black on every skin now, and each skin fades from it into its own background just below. It used to follow the skin, but iOS often kept the old color after a switch.
+
 ### Search
 - A magnifier on the Chat and Tells pages opens Search. Type a name or a word (2 letters or more) and every match shows in one list, newest first, across all your channels: which channel, who said it, when, and the line with the match in gold. Channels you've hidden everywhere in Settings are left out. It shows the newest 100 matches.
 - Tap a result to go to that moment. A linkshell, party or other channel line opens that channel with the line in view and a brief highlight; a tell opens that person's conversation the same way. The back button returns to your results.

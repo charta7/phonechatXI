@@ -6,20 +6,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="phonechatXI">
-<meta name="theme-color" content="#060a1c">
-<script>
-/* iOS reads the status bar color when the Home Screen app opens, before the page script runs, so set it from the saved skin right away. */
-(function () {
-  try {
-    var o = JSON.parse(localStorage.getItem("pcxi") || "null") || {}, k = o.skin || "classic";
-    var c = {classic: "#060a1c", game: "#0d1330", onyx: "#000", yuna: "#161925", midnight: "#0b1020"}[k] || "#060a1c";
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", c);
-    document.documentElement.style.backgroundColor = c;
-  } catch (e) {}
-})();
-</script>
+<meta name="theme-color" content="#000000">
 <title>phonechatXI</title>
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
@@ -45,12 +34,15 @@
 }
 body.size-XS{--fs:12.5px} body.size-S{--fs:14px} body.size-L{--fs:17.5px} body.size-XL{--fs:19.5px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{color-scheme:dark}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+html{color-scheme:dark;background:#000}
+body{background:var(--bg)}
+html,body{margin:0;height:100%;color:var(--text);font-family:var(--sans);overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit}
 #app{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;overflow:hidden}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:var(--safe-t)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:var(--safe-t);
+  /* Black under the status bar on every skin, fading into the skin's own background just below it. */
+  background:linear-gradient(#000 0,#000 var(--safe-t),var(--bg) calc(var(--safe-t) + 56px)) top/100% calc(var(--safe-t) + 56px) no-repeat,var(--bg)}
 .overlay{transform:translateX(100%);transition:transform .22s ease;z-index:5}
 #main{bottom:var(--tabh,0px)}
 .overlay.tabs{bottom:var(--tabh,0px)}
@@ -626,10 +618,9 @@ body.skin-yuna :is(.seg,.segs) button.on.tap::before{border-left-color:#1a0d24;f
 /* Game: the game's own chat log. Every line in its channel color with a black outline, printed the way the game prints it
    (compact rows, always on), framed windows with a thin light edge, square corners. Original CSS, no game art. */
 body.skin-game{--bg:#03050b;--pane:#0d1330;--raise:#0d1330;--chip:#141b44;--line:#2a3260;--edge:#6c7598;--edge2:#aeb5d0;
-  --text:#f2f2f2;--soft:#e6e8f2;--mute:#8b91ab;--gold:#f2f2f2;--ink:#03050b;--serif:var(--sans);--bar:#0d1330}
+  --text:#f2f2f2;--soft:#e6e8f2;--mute:#8b91ab;--gold:#f2f2f2;--ink:#03050b;--serif:var(--sans)}
 body.skin-game :is(.pane,.win,.vcard,.acard,.motd,.banner.info){border:1px solid var(--edge2);border-radius:5px;background:var(--pane);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
-body.skin-game .top{margin:0 0 4px;padding:8px 12px;background:var(--pane);border-bottom:1px solid var(--edge2);box-shadow:0 1px 0 #000}
-body.skin-game .screen{background:linear-gradient(var(--bar),var(--bar)) top/100% var(--safe-t) no-repeat,var(--bg)}
+body.skin-game .top{margin:0 0 4px;padding:8px 12px;background:linear-gradient(#000,var(--pane) 80%);border-bottom:1px solid var(--edge2);box-shadow:0 1px 0 #000}
 body.skin-game .big{font-weight:700;letter-spacing:.2px}
 body.skin-game #sheet{border-radius:6px 6px 0 0;border-top:1px solid var(--edge2)}
 body.skin-game :is(.ln,.rhead,.cl,.big,.bar,.lrow,.srow,.opt,.vcard,.acard,.motd,.tabbar button,.seg button,.segs button,.chipb,.tgt,.pill-on,.sect){
@@ -1125,18 +1116,8 @@ function applyLook() {
   ["skin-midnight", "skin-classic", "skin-game", "skin-onyx", "skin-yuna", "font-readable", "font-classic"].forEach(function (c) { document.body.classList.remove(c); });
   if (S.font !== "classic") S.font = "readable";
   document.body.classList.add("skin-" + (S.skin || "classic"), "font-" + S.font);
-  // Looks only: iOS colors the Home Screen app's status bar from theme-color, so it follows the skin's background.
-  // iOS often ignores a change to the existing tag, so swap in a fresh one. It can also take the color from the page
-  // background behind everything, so that follows the skin too.
-  var tc = document.querySelector('meta[name="theme-color"]'), cs = getComputedStyle(document.body), bg = (cs.getPropertyValue("--bar") || cs.getPropertyValue("--bg")).trim();
-  if (bg) {
-    if (!tc || tc.getAttribute("content") !== bg) {
-      var nt = document.createElement("meta");
-      nt.name = "theme-color"; nt.content = bg;
-      if (tc) tc.parentNode.replaceChild(nt, tc); else document.head.appendChild(nt);
-    }
-    document.documentElement.style.backgroundColor = bg;
-  }
+  // The status bar is black on every skin (theme-color never changes, so iOS can't show a stale one);
+  // each screen fades from that black into its own background (see .screen).
   document.body.classList.toggle("compact", isCompact());
   document.body.classList.toggle("times-col", S.times === "column");
   document.body.classList.toggle("clock-12", S.clock !== "24");
