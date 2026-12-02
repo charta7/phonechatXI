@@ -16,6 +16,7 @@ Mostly phone-side changes and fixes. A few things change in the addon or what it
 
 ### Status bar
 - The phone's status bar is black on every skin now, and each skin fades from it into its own background just below. It used to follow the skin, but iOS often kept the old color after a switch.
+- The bottom of a tab (like "+ New tell") could sit under the tab bar in the Home Screen app, when iOS settled the bottom safe area after the page had measured the bar. The page now re-measures whenever the bar changes size.
 
 ### Search
 - A magnifier on the Chat and Tells pages opens Search. Type a name or a word (2 letters or more) and every match shows in one list, newest first, across all your channels: which channel, who said it, when, and the line with the match in gold. Channels you've hidden everywhere in Settings are left out. It shows the newest 100 matches.

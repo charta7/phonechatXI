@@ -3087,6 +3087,11 @@ function setTabH() {
 }
 new MutationObserver(setTabH).observe(document.body, {attributes: true, attributeFilter: ["class"]});
 window.addEventListener("resize", setTabH);
+// The tab bar can grow after the first measure without a resize (a Home Screen app settles its bottom safe
+// area late, fonts load), which left the bottom of a tab, like "+ New tell", under it. Re-measure whenever it changes size.
+if (window.ResizeObserver) new ResizeObserver(setTabH).observe($("tabbar"), {box: "border-box"});   // border-box: the safe area is padding
+window.addEventListener("pageshow", setTabH);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) setTabH(); });
 // Only follow the visual viewport while the keyboard is up. Otherwise let #app fill the screen:
 // Home Screen apps report a short viewport, which left a dark band under the tab bar.
 var kbUp = false;
