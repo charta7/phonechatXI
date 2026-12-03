@@ -171,14 +171,15 @@ os.execute = function(c) return false end
 io.popen = nil
 addon = {}
 print = function(s) SAY(tostring(s)) end
-EVENTS, RUN, PARSED = {}, {}, {}
+EVENTS, RUN, PARSED, EXECUTED = {}, {}, {}, {}
 vana = {
   paths = { addon = ADDON_DIR, install = ADDON_DIR },
   fs = { exists = function(p) return EXISTS(p) end, create_dir = function(p) MKDIR(p) return true end },
   events = { on = function(name, fn, key) EVENTS[name] = fn end },
   chat = { run = function(line, mode) RUN[#RUN + 1] = tostring(mode) .. ' ' .. line end },
   game = { party = function() return { members = { { name = CHAR_NAME } } } end },
-  ashita = { parse_auto_translate = function(s, brackets)
+  ashita = { execute = function(file, params) EXECUTED[#EXECUTED + 1] = file .. ' ' .. params return true end,
+    parse_auto_translate = function(s, brackets)
     PARSED[#PARSED + 1] = tostring(brackets)
     if s:sub(2, -2) == '\7RID' then return '\239\39Ridill\239(' end
     return s end },
@@ -229,4 +230,11 @@ with tempfile.TemporaryDirectory(prefix='phonechat-vana-qc-') as tmp:
     lua.execute('FAKE_CLOCK=100'); g.EVENTS['present']()
     assert g.BEGUN>=1 and g.PUSHED>0 and g.PUSHED==g.POPPED, (g.BEGUN,g.PUSHED,g.POPPED)   # VanaCore look pushed and popped evenly
     assert not any('window error' in x for x in said), said
-    print('PASS: native VanaCore: same file loads on vana.* only, reads chat, types the phone\'s lines, handles /pchat, styles its window and pops the style evenly')
+    # /pchat start opens start-bridge.bat with ShellExecute (vana.ashita.execute), not through os.execute's cmd line.
+    import shutil
+    shutil.copytree(ROOT/'bridge', path/'bridge', dirs_exist_ok=True)
+    lua.execute('FAKE_CLOCK=200'); g.EVENTS['command'](lua.table_from(dict(command='/pchat start',blocked=False)))
+    ex=list(g.EXECUTED.values())
+    assert len(ex)==1 and ex[0].split(' --dir "')[0].endswith('start-bridge.bat') and ' --dir "' in ex[0], ex
+    assert ex[0].endswith('"') and not ex[0].endswith('\\"'), ex                     # no trailing backslash inside the quotes
+    print('PASS: native VanaCore: same file loads on vana.* only, reads chat, types the phone\'s lines, handles /pchat, styles its window and pops the style evenly, starts the bridge with ShellExecute')

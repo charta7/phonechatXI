@@ -122,6 +122,16 @@ function host.args(line)
     return out
 end
 
+-- Starts the Windows bridge (start-bridge.bat). Ashita: through cmd, minimized, as before. Native VanaCore runs
+-- os.execute's command line its own way (a bare console at the game folder, the quoted path rejected), so there it
+-- opens the .bat directly with ShellExecute, the call VanaCore's own Ashita layer uses for ashita.misc.execute.
+function host.start_bat(bat, dir)
+    if NATIVE and V.ashita and V.ashita.execute then
+        return V.ashita.execute(bat, '--dir "' .. dir .. '"')
+    end
+    return os.execute('start "" /min "' .. bat .. '" --dir "' .. dir .. '"')
+end
+
 -- Registers an event handler. Ashita's d3d_present is VanaCore's present.
 function host.on(name, key, fn)
     if NATIVE then
@@ -655,9 +665,12 @@ local function start_bridge(quiet)
             return
         end
         -- --dir without the trailing backslash: Windows would read \" as a quote inside the argument
-        cmd = 'start "" /min "' .. bat .. '" --dir "' .. (S.dir:gsub('[\\/]+$', '')) .. '"'
+        local dir = S.dir:gsub('[\\/]+$', '')
+        cmd = function () host.start_bat(bat, dir) end
     end
-    local done = pcall(function () os.execute(cmd) end)
+    local done = pcall(function ()
+        if type(cmd) == 'function' then cmd() else os.execute(cmd) end
+    end)
     if not done then
         S.start_error = 'Could not start the bridge.'
         if not quiet then note(S.start_error) end
