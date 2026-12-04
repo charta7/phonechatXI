@@ -19,6 +19,7 @@ Mostly phone-side changes and fixes. A few things change in the addon or what it
 - The phone's status bar is black on every skin now, and each skin fades from it into its own background just below. It used to follow the skin, but iOS often kept the old color after a switch.
 - The bottom of a tab (like "+ New tell") could sit under the tab bar in the Home Screen app, when iOS settled the bottom safe area after the page had measured the bar. The page now re-measures whenever the bar changes size.
 - The little gold caret in Classic and Game appeared the moment a finger touched a row, even when you were only starting to scroll. It now shows on a real tap only.
+- Emote lines now follow the Emotes color: with "Color message text" off they take a tint of it, and with it on they use the exact color you picked. The text-color lightening that keeps lines readable was washing every picked color toward pastel; it now only lightens as far as the skin's own background needs, so a deep purple stays purple. Game's emote color is a little deeper to match the game.
 
 ### Search
 - A magnifier on the Chat and Tells pages opens Search. Type a name or a word (2 letters or more) and every match shows in one list, newest first, across all your channels: which channel, who said it, when, and the line with the match in gold. Channels you've hidden everywhere in Settings are left out. It shows the newest 100 matches.

@@ -117,7 +117,7 @@ body.compact .pane .inner{gap:5px}
 .rhead b{color:var(--c)}
 .rhead .t{font-size:12px;color:var(--mute)}
 .ln{font-size:var(--fs);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
-.ln.emote{font-style:italic;color:var(--soft)}
+.ln.emote{font-style:italic;color:var(--soft);color:color-mix(in srgb,var(--emote) 70%,var(--soft))}
 .pfn{color:var(--finder)}
 .pf{color:var(--soft)}
 .tellc .ln{color:#ffa8dc;color:color-mix(in srgb,var(--tell) 72%,#fff)}
@@ -1078,7 +1078,7 @@ function importPrefs(file) {
 var DEFAULT_COLORS = {ls1: "#7ee08f", ls2: "#06ED00", party: "#7fb2ff", tell: "#ff8fd0", say: "#dfe5f5", shout: "#ff9a5c", unity: "#e8c35c", yell: "#c98a5c", emote: "#b9a6ff", finder: "#8fd0ff"};
 // A skin can bring its own channel colors. Colors you picked yourself win over any skin's.
 // Night: the lights-off skin. Channel colors at about 80% so they don't glow on black.
-var SKIN_COLORS = {onyx: {ls1: "#65B372", ls2: "#05BE00", party: "#668ECC", tell: "#CC72A6", say: "#B2B7C4", shout: "#CC7B4A", unity: "#BA9C4A", yell: "#A16E4A", emote: "#9485CC", finder: "#72A6CC"}, game: {ls1: "#9CF27A", ls2: "#06ED00", party: "#8FD3FF", tell: "#FF9CF0", say: "#F2F2F2", shout: "#FFB070", yell: "#E0A27A", unity: "#F2E08C", emote: "#CDB8FF", finder: "#9EC8FF"}, yuna: {ls1: "#FFFFFF", ls2: "#9EFF8C", party: "#80D6FF", tell: "#DB7AFF", say: "#E8EBF4", shout: "#FF7373", yell: "#FF9973", unity: "#F2E08C", emote: "#CCA6FF", finder: "#CCF273"}};
+var SKIN_COLORS = {onyx: {ls1: "#65B372", ls2: "#05BE00", party: "#668ECC", tell: "#CC72A6", say: "#B2B7C4", shout: "#CC7B4A", unity: "#BA9C4A", yell: "#A16E4A", emote: "#9485CC", finder: "#72A6CC"}, game: {ls1: "#9CF27A", ls2: "#06ED00", party: "#8FD3FF", tell: "#FF9CF0", say: "#F2F2F2", shout: "#FFB070", yell: "#E0A27A", unity: "#F2E08C", emote: "#AF9FF5", finder: "#9EC8FF"}, yuna: {ls1: "#FFFFFF", ls2: "#9EFF8C", party: "#80D6FF", tell: "#DB7AFF", say: "#E8EBF4", shout: "#FF7373", yell: "#FF9973", unity: "#F2E08C", emote: "#CCA6FF", finder: "#CCF273"}};
 // Log prints every line the way the game does, so it always uses the compact rows.
 function isCompact() { return S.density === "compact" || S.skin === "game"; }   // Game is the chat log: always compact
 function colorOf(c) { return (S.colors && S.colors[c]) || ((SKIN_COLORS[S.skin] || {})[c]) || DEFAULT_COLORS[c]; }
@@ -1117,6 +1117,7 @@ function applyLook() {
   ["skin-midnight", "skin-classic", "skin-game", "skin-onyx", "skin-yuna", "font-readable", "font-classic"].forEach(function (c) { document.body.classList.remove(c); });
   if (S.font !== "classic") S.font = "readable";
   document.body.classList.add("skin-" + (S.skin || "classic"), "font-" + S.font);
+  readableColor.floor = 0;   // measured again from the new skin's pane
   // The status bar is black on every skin (theme-color never changes, so iOS can't show a stale one);
   // each screen fades from that black into its own background (see .screen).
   document.body.classList.toggle("compact", isCompact());
@@ -1407,11 +1408,19 @@ function fmtFinder(body) {
   if (!mm) return '<i class="pf">' + fmt(body) + "</i>";
   return '<b class="pfn">' + esc(mm[1]) + '</b> <i class="pf">' + esc(mm[2]) + ":</i> " + fmt(mm[3]);
 }
+// Message text in a channel's color is nudged lighter only as far as it needs to be to read on the skin's own pane
+// (4.5:1), so a picked deep purple stays purple instead of every color washing out to pastel.
 function readableColor(hex) {
-  var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
   function lum(a) { return a.map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (n, v, i) { return n + v * [.2126, .7152, .0722][i]; }, 0); }
-  var floor = lum([64, 88, 178]);
-  while ((lum(rgb) + .05) / (floor + .05) < 4.5 && rgb.some(function (v) { return v < 255; })) rgb = rgb.map(function (v) { return Math.min(255, v + 8); });
+  var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+  if (!readableColor.floor) {
+    var pv = "";
+    try { pv = (getComputedStyle(document.body).getPropertyValue("--pane") || "").trim(); } catch (e) {}
+    var pc = /^#[0-9a-f]{6}$/i.test(pv) ? pv : "#16225a";
+    readableColor.floor = lum([1, 3, 5].map(function (i) { return parseInt(pc.slice(i, i + 2), 16); }));
+  }
+  var base = rgb, t = 0;
+  while ((lum(rgb) + .05) / (readableColor.floor + .05) < 4.5 && t < 1) { t = Math.min(1, t + .04); rgb = base.map(function (v) { return Math.round(v + (255 - v) * t); }); }
   return "#" + rgb.map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
 }
 function chText() { return S.channelText; }

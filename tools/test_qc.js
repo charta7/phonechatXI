@@ -40,6 +40,7 @@ d.syncDraft(box,'thread',{ch:'tell',peer:'Bob'});assert.equal(box.value,'');
 console.log('PASS: recipient-specific drafts restore and successful sends clear only their draft');
 vm.runInContext(extract('function readableColor(', 'function bodyHtml('),d);
 assert.notEqual(d.readableColor('#000000'),'#000000');assert.equal(d.readableColor('#ffffff'),'#ffffff');
+assert.ok(parseInt(d.readableColor('#8a2be2').slice(3,5),16) < 0xa0, 'a picked deep purple stays purple, not pastel');
 console.log('PASS: dark message colors lighten; white is preserved');
 
 // Retry: the failed line stays until the bridge accepts the new send, and comes back as failed if it doesn't.
