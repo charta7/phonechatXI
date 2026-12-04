@@ -238,3 +238,27 @@ with tempfile.TemporaryDirectory(prefix='phonechat-vana-qc-') as tmp:
     assert len(ex)==1 and ex[0].split(' --dir "')[0].endswith('start-bridge.bat') and ' --dir "' in ex[0], ex
     assert ex[0].endswith('"') and not ex[0].endswith('\\"'), ex                     # no trailing backslash inside the quotes
     print('PASS: native VanaCore: same file loads on vana.* only, reads chat, types the phone\'s lines, handles /pchat, styles its window and pops the style evenly, starts the bridge with ShellExecute')
+
+# Starting the bridge on Windows: plain Ashita goes through cmd (start /min, as always); under VanaCore's Ashita
+# layer (what the launcher sets up) the addon is not native, but VanaCore's os.execute fails, so it uses ShellExecute.
+import shutil
+for layer in (False, True):
+    with tempfile.TemporaryDirectory(prefix='phonechat-start-qc-') as tmp:
+        path=pathlib.Path(tmp); (path/'dir.txt').write_text(tmp+'/')
+        said=[]; ran=[]
+        lua=LuaRuntime(unpack_returned_tuples=True); g=lua.globals()
+        g.SAY=said.append;g.MKDIR=lambda p:pathlib.Path(p.replace('\\','/')).mkdir(parents=True,exist_ok=True)
+        g.EXISTS=lambda p:pathlib.Path(p.replace('\\','/')).exists();g.ADDON_DIR=tmp+'/';g.CHAR_NAME='Tester'
+        lua.execute(replay.FAKE_ASHITA)
+        g.BAND=lambda a,b:int(a)&int(b);lua.execute('bit={band=BAND}')
+        g.RAN=ran.append
+        if layer: lua.execute("vana = { ashita = { execute = function(f, p) RAN(f .. ' ' .. p) return true end } }")
+        shutil.copytree(ROOT/'bridge', path/'bridge', dirs_exist_ok=True)
+        lua.execute((ROOT/'addon/phonechat/phonechat.lua').read_bytes());g.EVENTS['load']()
+        g.EVENTS['command'](lua.table_from(dict(command='/pchat start',blocked=False)))
+        cmds=[s for s in said if 'refused to run a program' in s]
+        if layer:
+            assert len(ran)==1 and ran[0].split(' --dir "')[0].endswith('start-bridge.bat') and not cmds, (ran, cmds)
+        else:
+            assert not ran and len(cmds)==1 and 'start "" /min "' in cmds[0] and 'start-bridge.bat" --dir "' in cmds[0], (ran, cmds)
+print('PASS: bridge start: plain Ashita through cmd as before; under VanaCore (layer or native) with ShellExecute')

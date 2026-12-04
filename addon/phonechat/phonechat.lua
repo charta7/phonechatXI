@@ -122,11 +122,12 @@ function host.args(line)
     return out
 end
 
--- Starts the Windows bridge (start-bridge.bat). Ashita: through cmd, minimized, as before. Native VanaCore runs
--- os.execute's command line its own way (a bare console at the game folder, the quoted path rejected), so there it
--- opens the .bat directly with ShellExecute, the call VanaCore's own Ashita layer uses for ashita.misc.execute.
+-- Starts the Windows bridge (start-bridge.bat). Ashita: through cmd, minimized, as before. VanaCore (native, and
+-- its Ashita layer that the launcher uses) runs os.execute's command line its own way: a bare console at the game
+-- folder, the quoted path rejected. So under VanaCore it opens the .bat directly with ShellExecute, the call
+-- VanaCore's own Ashita layer uses for ashita.misc.execute.
 function host.start_bat(bat, dir)
-    if NATIVE and V.ashita and V.ashita.execute then
+    if type(V) == 'table' and type(V.ashita) == 'table' and V.ashita.execute then
         return V.ashita.execute(bat, '--dir "' .. dir .. '"')
     end
     return os.execute('start "" /min "' .. bat .. '" --dir "' .. dir .. '"')
