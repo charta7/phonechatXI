@@ -1106,7 +1106,8 @@ document.addEventListener("click", function () {
     if (!r.width || !hit || !cursorFor.contains(hit)) cursorHide();
   }, 80);
 }, true);
-document.addEventListener("pointerdown", function (e) {
+// On click, not on touch-down: a finger that lands on a row to start a scroll never clicks, so no caret pops up.
+document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("button,.chipb,.tgt,.lrow,.opt,a,[data-who]");
   if (b && !b.closest(".tabbar") && !b.classList.contains("opt")) cursorAt(b);
 }, true);
