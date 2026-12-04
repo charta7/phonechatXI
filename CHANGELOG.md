@@ -8,7 +8,7 @@ Mostly phone-side changes and fixes. A few things change in the addon or what it
 
 ### VanaCore
 - Works with VanaCore, installed through the CatsEye launcher (VanaCore runs it through its Ashita support). Start in game now works there: under VanaCore it opens `start-bridge.bat` directly (VanaCore's ShellExecute call) instead of through a command line, which VanaCore runs differently and which failed. Under plain Ashita it starts the same way as before.
-- It can't go through VanaCore's addon installer or the VanaStore (as of December 2026): VanaCore packages don't carry the Python bridge. Everything still runs locally on your computer.
+- It can't go through VanaCore's addon installer or the VanaStore (as of December 2026): VanaCore packages don't carry the Python bridge.
 - Behind the scenes, the addon's dozen calls into the game (reading chat, typing a line, the auto-translate parser, your name, file checks, the settings window) now sit in one small table at the top of the addon, with an Ashita and a VanaCore version of each. What it reads and sends is the same either way.
 
 ### Other servers

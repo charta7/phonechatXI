@@ -117,7 +117,7 @@ The addon puts the bridge in `<Ashita>\config\addons\phonechat\` (on VanaCore, `
 
 phonechatXI works with VanaCore. Install it through the CatsEye launcher (Add New Addon, as above), and VanaCore runs it through its Ashita support. Start, the QR, chat and replies all work the same.
 
-You can't install it through VanaCore's own addon installer or the VanaStore (as of December 2026). VanaCore packages only carry the files a game addon is made of, and phonechatXI comes with a small Python program, the bridge, that runs next to the game and serves the page your phone opens. That's also why it stays private: the bridge runs on your own computer and talks only to your phone over your home Wi-Fi. No cloud, no outside server, and your chat never leaves your network.
+You can't install it through VanaCore's own addon installer or the VanaStore (as of December 2026). VanaCore packages only carry the files a game addon is made of, and phonechatXI comes with a small Python program, the bridge, that runs next to the game and serves the page your phone opens.
 
 ### Updating
 
