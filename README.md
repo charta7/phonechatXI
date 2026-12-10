@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/header.png" alt="phonechatXI" width="640"></p>
 
 > [!NOTE]
-> **v1.1.2 is the current version.** It's waiting on CatsEyeXI staff approval. **v1.1.0 was reviewed by CatsEyeXI staff and approved** (November 2026), and until 1.1.2 is approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version.
+> **v1.1.2 is the current version, and it's waiting on CatsEyeXI staff approval.** Staff are still setting up how addons get reviewed, so there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
-> What 1.1.2 changes on the game side, plainly: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads; no new message mode), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md).
+> What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads, so no new message mode), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md).
 
 # phonechatXI
 
@@ -94,7 +94,7 @@ v1.1.1 was a GitHub-only release, and 1.1.2 replaces it. The full list, includin
 
 ## Install
 
-Download the latest `phonechatXI-v1.1.x.zip` from [Releases](../../releases). It's under Assets; the "Source code" downloads are the whole repo, not the addon.
+Download a zip from [Releases](../../releases): v1.1.2 (marked pre-release, waiting on approval) or v1.1.0 (the approved one). It's under Assets; the "Source code" downloads are the whole repo, not the addon.
 
 ### Steam Deck
 
@@ -154,7 +154,7 @@ If an older bridge is still running (for example, started from Desktop Mode), th
 phonechatXI is made for CatsEyeXI and set to it by default. If you play somewhere else and your server allows it, set it to Other server with `/pchat server other`. That only turns things off, it never adds anything:
 
 - No `!` server commands. The Server tab is hidden, and the addon and the bridge both refuse to send one.
-- No CatsEye-only alerts: Populox ventures, Party Finder ads, Auction House sales and Summit of the Stars.
+- No CatsEye-only alerts: Populox ventures, Party Finder ads and Summit of the Stars.
 
 Chat, tells, emotes, mentions, bazaar visits and everything else on the phone work the same. Check your server's rules on addons first. Only CatsEyeXI has reviewed phonechatXI, and other servers aren't tested.
 
