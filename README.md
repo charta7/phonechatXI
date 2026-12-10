@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/header.png" alt="phonechatXI" width="640"></p>
 
 > [!NOTE]
-> **v1.1.2 is the current version, and it's waiting on CatsEyeXI staff approval.** Staff are still setting up how addons get reviewed, so there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
+> **v1.1.2 is the current version, and it's waiting on CatsEyeXI staff approval.** There's no date yet, because staff are still setting up how addons get reviewed. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
-> What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads, so no new message mode), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md).
+> What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads, so no new message mode), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md). v1.1.1 was a GitHub-only release, and 1.1.2 replaces it.
 
 # phonechatXI
 
@@ -14,7 +14,7 @@ Typing with a controller is slow, and the chat log is hard to read on a Steam De
 There are three parts:
 
 - `phonechat`, an Ashita v4 addon. It writes chat to a file and types the lines you send.
-- The bridge, a small Python program that runs on the same machine as the game and serves the phone page. It comes in the addon zip, and the addon starts it for you.
+- The bridge, a small Python program that serves the phone page from the same machine as the game. It's in the addon zip, and the addon starts it for you.
 - The phone page. Add it to your Home Screen and it opens like an app.
 
 **You need:**
@@ -25,7 +25,7 @@ There are three parts:
 
 Tested on a Steam Deck and on Windows 11, with an iPhone.
 
-**Made for phones.** The idea is to pair the game with the phone in your hand: play on the handheld or PC, read and type on the phone. The page also opens in a desktop or tablet browser, but the layout is built for a phone screen, and that's what gets tested.
+It's built for a phone screen: play on the handheld or PC, read and type on the phone. Desktop and tablet browsers open it too, but only phones get tested.
 
 <p>
   <img src="docs/screenshots/chat.png" width="220" alt="Chat feed with linkshell, party, tells, say and shout">
@@ -39,18 +39,18 @@ Tested on a Steam Deck and on Windows 11, with an iPhone.
 - Views, like the game's chat windows. All, Linkshells and Party & tells are built in, and you can add your own.
 - A Tells tab with a thread per person.
 - Tap a name to start a tell, or a line to reply on its channel. Nothing sends until you press send.
-- Search: the magnifier on Chat or Tells finds a name or a word in every channel at once, with a chip per channel to narrow it down. Tap a result to go to that moment, then "Back to live". It only looks through chat the page has already loaded.
+- Search: the magnifier on Chat or Tells finds a name or word across channels. Narrow it with the channel chips, tap a result to jump there, then "Back to live". It only searches chat the page has already loaded.
 - Catching up: a "New" line marks where you left off. Long-press a line to copy it or search for who said it. Tap a mention in Alerts to go to it.
-- Linked items (`{{Suppanomimi}}`): on a touch screen, long-press the line and pick "Search BG-Wiki for Suppanomimi" (a tap on the line replies, as usual). On a computer, click the item. Turn on BG-Wiki for all auto-translate in Settings to get the same search for every auto-translate phrase, up to 3 per line.
-- Web addresses in chat show as plain text and never open on a tap. On a touch screen, long-press the line for "Open <site>". It always asks first and shows the site name in bold with the full address under it, so a look-alike stands out. Only `http://`, `https://` and `www.` addresses are offered, never ones with a login in them.
+- Linked items (`{{Suppanomimi}}`): long-press the line and pick "Search BG-Wiki for Suppanomimi", or click the item on a computer. Turn on BG-Wiki for all auto-translate in Settings to get this for any auto-translate phrase, up to 3 per line.
+- Web addresses in chat are plain text and never open on a tap. On a touch screen, long-press the line for "Open <site>". It always asks first, showing the site name in bold and the full address, so a look-alike stands out. Only `http://`, `https://` and `www.` addresses are offered, never ones with a login in them.
 - Mentions: your name or nicknames (up to 3) are highlighted in chat and collected in Alerts. Emotes and yell don't count.
 - The LS message of the day is pinned above chat, with an × to hide it.
 - An Emotes tab with the stock emotes, plus dances, chair poses and job emotes.
-- A Server tab with every CatsEye `!` command in a searchable list, filterable by game mode (ACE, CW, WEW). Star the ones you use. Every command asks before it sends, whether you tap it in the list (starred ones too) or type it.
+- A Server tab with a searchable list of every CatsEye `!` command. Filter by game mode (ACE, CW, WEW) and star the ones you use. Every command asks before it sends, whether you tap it (starred ones too) or type it.
 - An Alerts tab: a card per VNM or HVNM with a 10 minute countdown from Populox's first message, then POP!, plus your mentions, Auction House sales, server notices (including Summit of the Stars perks) and (if you turn it on) bazaar visits. VNM cards, notices and bazaar visits clear with ×.
 - A `:)` button with your own list of text emoticons. Set them in Settings, or keep the eight defaults.
-- The keyboard doesn't capitalize or autocorrect, so game words like Jeuno or Windurst come through as you typed them. Both can be turned on in Settings.
-- Four skins (Classic, Night, Game and Yunas, an unofficial look inspired by YunaUI). Each skin keeps its own look (font, layout, times, message colors, channel colors), with a live preview in Settings and a reset back to how it shipped. Text size and 12 or 24-hour time apply on every skin. Settings are saved on the bridge and can be exported (without your mention names).
+- Autocorrect and auto-capitals are off, so words like Jeuno or Windurst stay as you typed them. You can turn both on in Settings.
+- Four skins (Classic, Night, Game and Yunas, an unofficial look inspired by YunaUI). Each skin keeps its own font, layout, times and colors, with a live preview and a reset in Settings. Times can sit in a column, inline at the right of the line, or be off. Text size and 12 or 24-hour time apply on every skin. Settings are saved on the bridge and can be exported (without your mention names).
 
 <p>
   <img src="docs/screenshots/skin-classic.png" width="180" alt="Classic skin">
@@ -75,22 +75,9 @@ Tested on a Steam Deck and on Windows 11, with an iPhone.
 - Split messages. One tap sends one line of 130 bytes at most, counted on the whole typed line (so about 127 letters on a linkshell, fewer for a tell or Japanese text), and no more than one line per second.
 - Read the combat log.
 - Read other addons. Lines they print are ignored, the ventures addon's included.
-- Send your chat anywhere but your phone. There's no cloud or outside server. The only outside pages are ones you open yourself, from the hold menu: a BG-Wiki search (an item, or any auto-translate if you turn that on), or a web address from chat after you pick Open and confirm.
+- Send your chat anywhere but your phone. There's no cloud or outside server. Outside pages only open when you choose them: a BG-Wiki search (an item, or any auto-translate if you turn that on), or a web address from chat after you pick Open and confirm.
 
 What it can send is a fixed list: `/l`, `/l2`, `/p`, `/t`, `/s`, `/sh`, the stock emotes, and the `!` commands in [`bridge/commands.json`](bridge/commands.json). The bridge checks every line, and the addon checks it again against the same list right before typing it. The addon's check is `allowed()` in [`phonechat.lua`](addon/phonechat/phonechat.lua).
-
-## New in 1.1.2
-
-- Search across every channel at once, and a "New" line where you left off.
-- Hold a line for a small menu: copy it, find that person in chat, search BG-Wiki for an item, or open a web address after a confirm screen.
-- Two new skins: Game, which looks like the game's own chat log, and Night, a dimmed one for a dark room. Each skin keeps its own look, with a live preview and a reset.
-- Times can sit in a column, inline at the right of the line, or be off. Linkshell lines show the game's `[1]` and `[2]` in the compact layout.
-- Auction House sales show in Alerts. `!bond` is on the Server tab, and every `!` command asks before it sends.
-- Your settings are kept across updates, with a copy from before the last update you can restore.
-- Works with VanaCore, installed through the CatsEye launcher (see VanaCore).
-- Playing somewhere other than CatsEyeXI? `/pchat server other` turns the CatsEye-only parts off (see Other servers).
-
-v1.1.1 was a GitHub-only release, and 1.1.2 replaces it. The full list, including what 1.1.1 and 1.1.0 added, is in the [changelog](CHANGELOG.md).
 
 ## Install
 
@@ -125,7 +112,7 @@ You can't install it through VanaCore's own addon installer or the VanaStore (as
 2. In the CatsEye launcher, use Add New Addon and pick the new zip. It replaces the old one.
 3. Start the game and the bridge as usual. The bridge updates itself.
 
-Updating doesn't lose anything. Your link, settings and saved tells live in the phonechat folder (`~/phonechat/` on the Deck, `<Ashita>\config\addons\phonechat\` or VanaCore's on Windows), outside the addon folder. If the phone page was open during the update, it shows "phonechatXI was updated" with a Reload button. From 1.1.2 on, the bridge also keeps one copy of your settings from before each update (Settings > Backup > Restore). For a new Home Screen icon, remove the shortcut and add it again.
+Updating doesn't lose anything, because your link, settings and saved tells are kept outside the addon folder, in the phonechat folder (`~/phonechat/` on the Deck, `<Ashita>\config\addons\phonechat\` or VanaCore's on Windows). If the phone page was open during the update, it shows "phonechatXI was updated" with a Reload button. From 1.1.2 on, the bridge also keeps one copy of your settings from before each update (Settings > Backup > Restore). For a new Home Screen icon, remove the shortcut and add it again.
 
 If an older bridge is still running (for example, started from Desktop Mode), the addon tells you a newer one came with the update. Run `/pchat stop`, then `/pchat start`.
 
@@ -143,8 +130,8 @@ If an older bridge is still running (for example, started from Desktop Mode), th
 | `/pchat help` | Prints bridge status, your phone link and these commands. |
 | `/pchat start`, `/pchat stop` | Starts or stops the bridge. |
 | `/pchat url` | Prints the phone link. |
-| `/pchat newlink` | Makes a new phone link. The old one stops working. |
-| `/pchat debug` | Turns the debug log on or off: every line the game shows, with its mode number, in `debug-<Name>.log` in the phonechat folder (4 MB at most). It includes other players' chat, so share it privately. Your phone link is left out. |
+| `/pchat newlink` | Makes a new phone link, for when someone saw your link or QR. The old one stops working right away. You can also click **New phone link** twice in the `/pchat` window. Then scan the new QR, check that chat connects, and replace your Home Screen shortcut. Updates don't need a new link. |
+| `/pchat debug` | Turns the debug log on or off: every line the game shows, with its mode number, in `debug-<Character>.log` in the phonechat folder (2 MB at most, plus one older copy). It includes other players' chat, so share it privately. Your phone link is left out. |
 | `/pchat server` | Shows which server phonechatXI is set to. `/pchat server other` for any server that isn't CatsEyeXI, `/pchat server catseye` to go back. Also in the `/pchat` window. |
 
 `/pcxi` and `/phonechat` work too.
@@ -165,20 +152,20 @@ game  ->  addon  ->  feed file    ->  bridge  ->  phone
 phone ->  bridge ->  outbox file  ->  addon   ->  chat (one line per tap)
 ```
 
-The addon writes chat lines to a feed file, and the bridge streams them to the phone. Lines you send go into an outbox file. The addon reads it and types each line through Ashita's command queue, the same as typing it yourself. No packet injection.
+Lines you send go through Ashita's command queue, the same as typing them yourself. No packet injection.
 
-The bridge lives outside the addon folder, in the phonechat folder. On the Deck it's a Linux program, so it can't run from inside the game's folders, and keeping it separate means addon updates don't reset your phone link.
+The bridge lives in the phonechat folder. On the Deck it's a Linux program, so it can't run from inside the game's folders. Keeping it separate also means addon updates don't reset your phone link.
 
-On Windows the bridge has its own small window, minimized next to the game. It shows your phone link and notes when the game or a phone connects. On the Deck it runs in the background and writes to `~/phonechat/bridge.log`. `/pchat stop` turns it off, and on Windows closing its window does too.
+On Windows the bridge window shows your phone link and notes when the game or a phone connects. On the Deck it runs in the background and writes to `~/phonechat/bridge.log`. `/pchat stop` turns it off, and on Windows closing its window does too.
 
-If the game closes or freezes, or the addon is unloaded, the bridge window and the phone say so after 10 seconds, and the bridge closes itself 90 seconds later unless the game comes back. A bridge that hasn't seen the game (started from Desktop Mode, say) stays open.
+If the game closes or freezes, or the addon is unloaded, the bridge window and the phone say so after 10 seconds, and the bridge closes itself 90 seconds later unless the game comes back. A bridge that has never seen the game, like one started from Desktop Mode, stays open.
 
 ## Limits
 
 - No push notifications. A page on your home network can't send them, so your phone won't buzz for tells.
 - Safari pauses the page when the phone locks or you switch apps. It catches up when you come back, as long as the bridge kept running.
 - The screen sleeps on its normal timer. Raise Auto-Lock in iPhone Settings to keep it on longer.
-- If your router gives your Deck or PC a new address, the saved link breaks. Scan the QR code again, or reserve an address for it in your router (a DHCP reservation).
+- If your router gives your Deck or PC a new address, the saved link breaks. You don't need a new link: scan the QR code again and remake the shortcut, or reserve an address for it in your router (a DHCP reservation).
 - One character at a time. If you dual-box, run phonechat on one character only. While it's running on two, sending pauses so a line can't come from the wrong one. Unload it on the other character with `/addon unload phonechat` and sending resumes a few seconds later.
 - No emoji in game. A few common ones turn into text as you type; any others get a note above the box and are left out.
 - Home Wi-Fi only. The link and chat aren't encrypted, so on public Wi-Fi anyone on the network could see them, and anyone with your link could read and send.
@@ -197,27 +184,18 @@ If the game closes or freezes, or the addon is unloaded, the bridge window and t
 | A line shows a red error from the game | The game rejected it, usually a tell to someone offline or a party line with no party. The phone shows the game's own message. |
 | "Sending is paused" | phonechat is running on two of your characters. Log one out, or unload it there with `/addon unload phonechat`. Sending resumes a few seconds later. |
 | "Emotes and ! commands have their own tabs" | Chat lines can't start with `/` or `!` (apart from a lone `/`, `!`, `!!` or `!?`). Use the Emotes or Server tab. |
-| Someone saw your link or QR code | Make a new link (see below). The old one stops working right away. |
+| Someone saw your link or QR code | Make a new link with `/pchat newlink` (see [In-game commands](#in-game-commands)). Deleting a shortcut alone doesn't stop the old link. |
 | Top of the page is blurry in the Home Screen app (iOS 26 or later) | Remove the Home Screen shortcut and add it again from Safari. iOS keeps the old status bar setting until you do. |
 | Page says "This link was replaced" | Scan the new QR code, then replace your Home Screen shortcut. |
 | Something else | In Settings, tap Copy debug info and paste it into a [bug report](../../issues/new/choose) or the phonechatXI thread on the CatsEyeXI Discord. |
 
-## Replacing your phone link
-
-Only needed if someone saw your link or QR. Updates don't need a new link.
-
-1. In game, open `/pchat` and click **New phone link** twice (the second click confirms), or type `/pchat newlink`.
-2. Scan the new QR code and check that chat connects.
-3. If you use a Home Screen shortcut, delete the old one and add the new link. Deleting a shortcut alone doesn't stop the old link working; only a new link does.
-
-If your Deck or PC just got a new network address, you don't need a new link. Scan the current QR and remake the shortcut.
-
 ## Privacy
 
-- Chat is held in the bridge's memory and is gone when it stops. On the way, it passes through a feed file, and lines you send pass through an outbox file, both in the phonechat folder. They're emptied the next time the bridge starts, and the addon also empties the feed file when it loads.
+- The bridge holds chat in memory, which clears when it stops. Chat also passes through a feed file, and lines you send through an outbox file, both in the phonechat folder. Both are emptied the next time the bridge starts, and the addon empties the feed file when it loads.
 - Tells are saved only if you turn on Remember tells: the last 50 lines per person, on the bridge, deleted with Clear saved tells. No other chat is saved.
-- Phone settings (views, colors, skins, favorites) are also saved on the bridge in `phone-settings.json`, so a new shortcut picks them up. No chat goes in that file. Your mention names, which tells you've read, who you last sent a tell to and the alerts you've cleared stay on the phone only. They're never sent to the bridge or put in an export file, so a new phone or shortcut needs your name typed again.
-- `/pchat debug` is for bug reports and is off by default. While it's on, the addon writes every line the game shows to `debug-<Character>.log` in the phonechat folder, including combat, linkshell and tells, so it can be checked later. That file is never sent anywhere, stops at 2 MB (plus one older copy), and is yours to delete. Turn debug off when you're done.
+- Phone settings (views, colors, skins, favorites) are saved on the bridge in `phone-settings.json`, so a new shortcut picks them up. No chat goes in that file.
+- Your mention names, read tells, last tell recipient and cleared alerts stay on the phone only. They're never sent to the bridge or exported, so type your name again on a new phone or shortcut.
+- `/pchat debug` is for bug reports and is off by default. While it's on, the addon writes every line the game shows to `debug-<Character>.log` in the phonechat folder, including combat, linkshell and tells. That file is never sent anywhere, stops at 2 MB (plus one older copy), and is yours to delete. Turn debug off when you're done.
 - Anyone on your Wi-Fi with your link can read and send, so keep it to yourself.
 - Unsent text in the message box stays in the open page only. It's never saved or sent on its own.
 
@@ -241,7 +219,7 @@ phonechatXI is for chat: reading it on your phone and typing messages without fi
 
 - Bugs: open a [bug report](../../issues/new/choose) or post in the phonechatXI thread on the CatsEyeXI Discord, and paste the text from Settings, Copy debug info. It doesn't include your phone link or any chat.
 - Phone bugs come first. Something that only happens in a desktop or tablet browser may wait, so say which device and browser you're on.
-- Requests are read, but most of my time goes to fixing bugs, so I can't promise a timeline. Anything that changes what it reads from the game or sends to it needs CatsEyeXI staff review first.
+- I read requests, but most of my time goes to bugs, so no promises on timing. Anything that changes what it reads from the game or sends to it needs CatsEyeXI staff review first.
 
 ## Credits
 
@@ -249,6 +227,6 @@ phonechatXI is for chat: reading it on your phone and typing messages without fi
 - `bridge/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
 - The in-game QR code uses [luaqrcode](https://github.com/speedata/luaqrcode) by speedata (BSD-3), in `addon/phonechat/qrencode.lua`.
 - Yunas skin: Based on YunaUI by Yunas - https://github.com/YunasXI/yunaui
-  Inspired by YunaUI and used with his OK. It's unofficial, so send any issues to Charta, **not Yunas**. It copies the look only and uses none of YunaUI's code or images.
+  Used with his OK. It's unofficial, so send any issues to Charta, not Yunas. It copies the look only and uses none of YunaUI's code or images.
 - Fonts: Cinzel, Atkinson Hyperlegible and JetBrains Mono on the phone page, and Cormorant SC in the logo image, all under the SIL Open Font License. TeX Gyre Adventor, used in the Yunas skin, is under the GUST Font License; the two files are the originals repacked as WOFF2 (compressed, nothing removed or redrawn). License files for the bundled fonts are in `bridge/fonts/`.
 - The server command list and the game mode icons come from the [CatsEyeXI Commands](https://www.bg-wiki.com/ffxi/CatsEyeXI_Commands) page on BG-Wiki and the server's patch notes (as of November 2026).
