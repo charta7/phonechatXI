@@ -75,7 +75,7 @@ Tested on a Steam Deck and on Windows 11, with an iPhone.
 - Split messages. One tap sends one line of 130 bytes at most, counted on the whole typed line (so about 127 letters on a linkshell, fewer for a tell or Japanese text), and no more than one line per second.
 - Read the combat log.
 - Read other addons. Lines they print are ignored, the ventures addon's included.
-- Go online. There's no cloud or outside server. The only outside pages are a BG-Wiki search you pick from the hold menu (an item, or any auto-translate if you turn that on), and a web address from chat when you long-press it, pick Open and confirm.
+- Send your chat anywhere but your phone. There's no cloud or outside server. The only outside pages are ones you open yourself, from the hold menu: a BG-Wiki search (an item, or any auto-translate if you turn that on), or a web address from chat after you pick Open and confirm.
 
 What it can send is a fixed list: `/l`, `/l2`, `/p`, `/t`, `/s`, `/sh`, the stock emotes, and the `!` commands in [`bridge/commands.json`](bridge/commands.json). The bridge checks every line, and the addon checks it again against the same list right before typing it. The addon's check is `allowed()` in [`phonechat.lua`](addon/phonechat/phonechat.lua).
 
