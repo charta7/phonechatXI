@@ -981,7 +981,7 @@ FONTS = ("cinzel-latin-600-normal.woff2", "cinzel-latin-700-normal.woff2",
 
 SETUP_PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>phonechatXI setup</title><script src="/qr.js"></script><link rel="icon" href="/icons/favicon-32.png">
-<style>body{margin:0;background:#0b1020;color:#e8ecf6;font:16px system-ui,sans-serif;display:flex;justify-content:center}
+<style>html,body{touch-action:manipulation}body{margin:0;background:#0b1020;color:#e8ecf6;font:16px system-ui,sans-serif;display:flex;justify-content:center}
 main{max-width:420px;padding:32px 20px;text-align:center}h1{color:#d9b45a;font-weight:700;letter-spacing:.5px}
 #qr{background:#fff;border-radius:12px;padding:10px;width:240px;margin:20px auto}a{color:#7fb2ff;word-break:break-all}
 p{color:#c9d2ec;line-height:1.5}</style></head><body><main><h1><img src="/icons/wordmark.png" alt="phonechatXI" style="width:100%%;max-width:380px"></h1>
