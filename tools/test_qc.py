@@ -350,3 +350,10 @@ with tempfile.TemporaryDirectory(prefix='phonechat-rotate-qc-') as folder:
     t.poll_file(str(f)); assert not f.exists()
     assert [m['body'] for m in bridge.store.by_ch['ls1']]==['r%d'%i for i in range(60)]+['last']
     print('PASS: a feed file that can\'t be moved yet is retried, never read twice')
+
+bridge.Handler.token='tok'; bridge.LINK.update(port=8765); bridge.Handler.url='http://192.168.1.5:8765/?t=tok'
+w=bridge.AddressWatch('192.168.1.5')
+for ip in ('192.168.1.5','127.0.0.1','127.0.0.1','10.0.0.9','192.168.1.5','10.0.0.9'): assert w.step(ip) is False, ip   # no network, or a blip
+assert bridge.Handler.url.startswith('http://192.168.1.5')
+assert w.step('10.0.0.9') is True and bridge.Handler.url=='http://10.0.0.9:8765/?t=tok' and w.step('10.0.0.9') is False
+print('PASS: the phone link follows a new network address, same token, and ignores blips')

@@ -862,6 +862,30 @@ def new_link():
     say("New phone link made. The old one no longer works.", "Phone link   " + shown_link(Handler.url))
 
 
+class AddressWatch:
+    """Keeps the phone link on this computer's current network address, so the QR code is never out of date.
+    A new address counts once it's been seen twice in a row; no network at all changes nothing. The token
+    stays the same, so a phone that's connected stays connected."""
+
+    def __init__(self, ip):
+        self.ip = ip
+        self.maybe = None
+
+    def step(self, ip):
+        """True when the link was updated."""
+        if ip == self.ip or ip.startswith("127."):
+            self.maybe = None
+            return False
+        if ip != self.maybe:
+            self.maybe = ip
+            return False
+        self.ip, self.maybe = ip, None
+        Handler.url = "http://%s:%d/?t=%s" % (ip, LINK["port"], Handler.token)
+        say("This computer has a new network address. Scan the QR code again (/pchat in game).",
+            "Phone link   " + shown_link(Handler.url))
+        return True
+
+
 PREFS_MAX = 64 * 1024
 # Phone settings that stay on the phone: mention names, tell history, last tell target.
 PHONE_ONLY = ("watch", "read", "readCh", "target", "hidden")
@@ -1328,7 +1352,8 @@ def main():
         except OSError:
             pass
     keep_previous_prefs(folder, build_id())
-    url = "http://%s:%d/?t=%s" % (lan_ip(), port, cfg["token"])
+    ip = lan_ip()
+    url = "http://%s:%d/?t=%s" % (ip, port, cfg["token"])
 
     sender = Sender(folder)
     tells = Tells(folder, cfg, lambda: save_config(cfg))
@@ -1358,6 +1383,7 @@ def main():
     def status_loop():
         stop_file = os.path.join(folder, "stop.request")
         watch = GameWatch(folder)
+        address = AddressWatch(ip)
         next_status = 0
         while True:
             if os.path.exists(stop_file):          # /pchat stop from inside the game
@@ -1379,6 +1405,7 @@ def main():
                 if server != Handler.commands.server:
                     Handler.commands.server = server
                     say("Server: %s." % ("CatsEyeXI" if server == "catseye" else "Other server (no ! commands)"))
+                address.step(lan_ip())
                 write_status(folder, Handler.url, True)
                 next_status = time.time() + STATUS_SECONDS
             time.sleep(1)

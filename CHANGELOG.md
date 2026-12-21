@@ -4,7 +4,7 @@ Versioning: a patch (like 1.1.1) is fixes, looks, phone-side changes and new `!`
 
 ## 1.1.3 (December 2026)
 
-Bug fixes. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One change with `/pchat server other`: Auction House sales now show there too.
+Bug fixes, and an Edit button for lines that didn't go through. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One change with `/pchat server other`: Auction House sales now show there too.
 
 ### Fixes
 - After the bridge restarted (an update, or `/pchat stop` and `/pchat start`), an open phone page could look connected but show no new chat until you reloaded it. It now picks up again by itself.
@@ -15,6 +15,11 @@ Bug fixes. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One ch
 - "No response from the game" could flash for a second when nothing was wrong.
 - On Windows, a very long session could show old lines again.
 - A web page open on the computer running the bridge could make it replace your phone link. It couldn't read chat or send anything. That's closed.
+- If the computer got a new network address while the bridge was running, the QR code in `/pchat` still showed the old one until a restart. It now updates within a few seconds. You still need to scan it again and remake the Home Screen shortcut.
+- Tapping Retry on a line in Chat could also aim the box at that line, or open the tell. It only retries now.
+
+### Unsent lines
+- A line that failed, or that the game didn't confirm, has an Edit button. It puts the text back in the box so you don't have to retype it. Nothing is sent until you tap Send, and it never replaces something you're already writing.
 
 ### Other servers
 - Auction House sales show in Alerts on every server now. With Other server on, 1.1.2 left them out. They come from the same server notices the addon already reads.

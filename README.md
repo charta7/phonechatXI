@@ -3,7 +3,7 @@
 > [!NOTE]
 > **v1.1.3 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
-> 1.1.3 is bug fixes for 1.1.2: on CatsEyeXI it reads and sends the same things.
+> 1.1.3 is bug fixes for 1.1.2, plus an Edit button for lines that didn't go through: on CatsEyeXI it reads and sends the same things.
 >
 > What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md). v1.1.1 was a GitHub-only release, and 1.1.2 replaces it.
 
@@ -182,7 +182,7 @@ If the game closes or freezes, or the addon is unloaded, the bridge window and t
 | "Port ... is already in use" | Another bridge is already running. `/pchat stop`, then `/pchat start`. On Windows you can also close the old bridge window. |
 | Phone says "Waiting for the game" | Log in with the addon on. `/pchat` should open its window; if it doesn't, turn the addon on in the launcher. If you're logged in and it still waits, the bridge is watching a different folder: close the bridge and start it again from the game with `/pchat start`. |
 | Phone says "No response from the game" | The game closed or froze, or the addon was unloaded. The bridge closes itself about 90 seconds later unless the game comes back (this is normal after quitting the game). |
-| A line says "The game didn't confirm this one" | The game didn't echo it back within a few seconds. Check in game before sending it again. |
+| A line says "The game didn't confirm this one" | The game didn't echo it back within a few seconds. Check in game before sending it again. **Edit** puts the text back in the box. |
 | A line shows a red error from the game | The game rejected it, usually a tell to someone offline or a party line with no party. The phone shows the game's own message. |
 | "Sending is paused" | phonechat is running on two of your characters. Log one out, or unload it there with `/addon unload phonechat`. Sending resumes a few seconds later. |
 | "Emotes and ! commands have their own tabs" | Chat lines can't start with `/` or `!` (apart from a lone `/`, `!`, `!!` or `!?`). Use the Emotes or Server tab. |

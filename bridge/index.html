@@ -125,7 +125,8 @@ body.compact .pane .inner{gap:5px}
 .ln .st{font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
 .ln .st.bad{color:var(--bad)}
 .failbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--badbg);border:1px solid var(--badedge);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--bad);margin-top:4px}
-.failbox button{color:var(--gold);font-weight:700}
+.failbox button{color:var(--gold);font-weight:700;padding:6px 8px;margin:-6px -4px -6px 0;flex:none}
+.failbox .fbtns{display:flex;gap:10px;flex:none}
 .note{font-size:13px;color:var(--mute);padding-left:13px;border-left:3px solid var(--line)}
 .callp{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--vent);background:#2b2210;border:1px solid #5a4620;border-radius:6px;padding:0 6px;height:18px;margin:0 3px 2px 0;vertical-align:1px;white-space:nowrap}
 .burst{display:flex;flex-wrap:wrap;align-items:center;margin-top:2px}
@@ -1411,11 +1412,13 @@ function stateHtml(m) {
   return "";
 }
 function failHtml(m) {
-  if (!m.pending && m.failed) return '<div class="failbox"><span>' + esc(m.reason || "Not delivered") + "</span></div>";
+  // Edit puts the text back in the message box. It never sends anything itself.
+  function edit(k) { return '<button data-edit="' + esc(k) + '">Edit</button>'; }
+  if (!m.pending && m.failed) return '<div class="failbox"><span>' + esc(m.reason || "Not delivered") + "</span>" + edit(m.id) + "</div>";
   if (!m.pending || (m.state !== "failed" && m.state !== "unconfirmed")) return "";
   // Unconfirmed may well have gone through: no Retry, so it isn't sent twice by accident.
-  if (m.state === "unconfirmed") return '<div class="failbox"><span>The game didn\'t confirm this one. Check in game before sending it again.</span></div>';
-  return '<div class="failbox"><span>' + esc(m.reason || "Not delivered") + '</span><button data-retry="' + esc(m.pid) + '">Retry</button></div>';
+  if (m.state === "unconfirmed") return '<div class="failbox"><span>The game didn\'t confirm this one. Check in game before sending it again.</span>' + edit(m.pid) + "</div>";
+  return '<div class="failbox"><span>' + esc(m.reason || "Not delivered") + '</span><span class="fbtns">' + edit(m.pid) + '<button data-retry="' + esc(m.pid) + '">Retry</button></span></div>';
 }
 // Party Finder ads read like the game's: the poster's name stands out, the rest is italic.
 function fmtFinder(body) {
@@ -1965,6 +1968,24 @@ function pickPeer(done) {
   setTimeout(function () { var i = $("peerin"); if (i) i.focus(); }, 250);
 }
 
+// Edit on a line that didn't go through: its text goes back in the box, aimed where the line was going.
+// Nothing is sent until you tap Send. Text you're already writing there is never replaced.
+function editLine(key, ctx) {
+  var p = pend[key], m = p || byId[key];
+  if (!m || SENDABLE.indexOf(m.ch) < 0) return;
+  var peer = m.ch === "tell" ? (p ? p.peer : m.name) || "" : "";
+  if (m.ch === "tell") { if (ctx !== "thread") openThread(peer); ctx = "thread"; }
+  else if (ctx === "chat") { S.target = {ch: m.ch, peer: ""}; save(); }
+  updateComposers();
+  var inp = compInput(document.querySelector('[data-comp="' + ctx + '"]')), text = m.body || "";
+  if (inp.value.trim() && inp.value.trim() !== text.trim()) { toast("There's already text in the box. Send or clear it first."); return; }
+  inp.value = text;
+  inp.dispatchEvent(new Event("input"));
+  inp.focus();
+  // A line that surely didn't go out has moved to the box. An unconfirmed one stays, as a reminder to check in game.
+  if (p && p.state === "failed") { delete pend[key]; schedule(); }
+}
+
 var sending = false;
 function submit(ctx, inp) {
   var text = (inp.value || "").trim();
@@ -2008,8 +2029,11 @@ function retrySend(pid) {
   }).catch(function () { toast(NO_ANSWER); p.state = "unconfirmed"; schedule(); });
 }
 document.addEventListener("click", function (e) {
-  var r = e.target.closest("[data-retry]");
+  var r = e.target.closest("[data-retry]"), ed = e.target.closest("[data-edit]");
+  if (!r && !ed) return;
+  e.stopImmediatePropagation();   // these buttons sit inside a chat line, and a tap on the line itself means reply
   if (r) retrySend(r.dataset.retry);
+  else editLine(ed.dataset.edit, ed.closest("#pane-focus") ? "focus" : ed.closest("#pane-thread") ? "thread" : "chat");
 });
 
 // ------------------------------------------------------------------------------------------
