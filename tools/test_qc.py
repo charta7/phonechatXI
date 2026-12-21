@@ -120,7 +120,8 @@ with tempfile.TemporaryDirectory(prefix='phonechat-qc-') as tmp:
     line(121,'Marlow is browsing your bazaar.')
     new=(path/'feed-Tester.log').read_text()[len(before):]
     assert '\tunity\tin\tPopulox\t' in new and '\tventure\t' not in new, new
-    assert '\tfinder\t' not in new and '\tsale\t' not in new and 'Summit' not in new, new
+    assert '\tfinder\t' not in new and 'Summit' not in new, new
+    assert "\tsale\tin\t\tYour 'Bird feather' has sold to Charta for 7000 gil!" in new, new     # AH sales: every server
     assert '\tbazaar\tin\t\tMarlow is browsing your bazaar.' in new, new
     assert bm.read_server(str(path))=='other'
     cmds.server='other'
@@ -136,7 +137,7 @@ with tempfile.TemporaryDirectory(prefix='phonechat-qc-') as tmp:
     (path/'addon-settings.txt').write_text('server=whatever\n'); assert bm.read_server(str(path))=='catseye'
     assert bm.read_server(str(path/'nowhere'))=='catseye'
     g.SAY=lambda s:None
-    print('PASS: /pchat server other: no ! commands (addon and bridge), no CatsEye alerts; chat, emotes, bazaar unchanged; default and bad values are CatsEyeXI')
+    print('PASS: /pchat server other: no ! commands (addon and bridge), no CatsEye alerts; chat, emotes, bazaar, AH sales unchanged; default and bad values are CatsEyeXI')
 for file in ROOT.rglob('*.py'):ast.parse(file.read_text())
 print('PASS: Python syntax')
 spec=importlib.util.spec_from_file_location('bridge',ROOT/'bridge/bridge.py');bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
@@ -262,3 +263,90 @@ for layer in (False, True):
         else:
             assert not ran and len(cmds)==1 and 'start "" /min "' in cmds[0] and 'start-bridge.bat" --dir "' in cmds[0], (ran, cmds)
 print('PASS: bridge start: plain Ashita through cmd as before; under VanaCore (layer or native) with ShellExecute')
+
+# 1.1.3 fixes. The first three run the real bridge on a scratch folder.
+import http.client, os, socket, subprocess, time
+def free_port():
+    with socket.socket() as s: s.bind(('127.0.0.1',0)); return s.getsockname()[1]
+def run_bridge(home, folder, port):
+    p=subprocess.Popen([sys.executable,'-u',str(home/'bridge.py'),'--dir',str(folder),'--port',str(port),'--host','127.0.0.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        try: socket.create_connection(('127.0.0.1',port),1).close(); return p
+        except OSError: time.sleep(.1)
+    p.kill(); raise AssertionError('bridge did not start')
+def stream(home, port, last=None, secs=1.5):
+    tok=json.loads((home/'config.json').read_text())['token']
+    s=socket.create_connection(('127.0.0.1',port)); s.settimeout(.3)
+    s.sendall(('GET /events?t=%s HTTP/1.1\r\nHost: localhost\r\n%s\r\n'%(tok,'Last-Event-ID: %s\r\n'%last if last else '')).encode())
+    raw=b''; end=time.time()+secs
+    while time.time()<end:
+        try: raw+=s.recv(65536)
+        except socket.timeout: pass
+    s.close(); lines=raw.decode().split('\n')
+    return [json.loads(l[6:])['body'] for l in lines if l.startswith('data: ') and '"body"' in l],[l[4:] for l in lines if l.startswith('id: ')]
+def chat(folder, n, word):
+    with open(folder/'feed-Tester.log','a') as f:
+        for i in range(n): f.write('%d\tls1\tin\tMarlow\t%s%d\n'%(time.time(),word,i))
+    time.sleep(1.2)
+with tempfile.TemporaryDirectory(prefix='phonechat-live-qc-') as tmp:
+    home=pathlib.Path(tmp)/'bridge'; folder=pathlib.Path(tmp)/'shared'; folder.mkdir()
+    shutil.copytree(ROOT/'bridge',home,ignore=shutil.ignore_patterns('config.json','__pycache__')); port=free_port()
+    p=run_bridge(home,folder,port)
+    try:
+        chat(folder,30,'old'); got,ids=stream(home,port); assert len(got)==30, len(got)
+        assert stream(home,port,ids[19])[0]==['old%d'%i for i in range(20,30)]           # same bridge: only what it missed
+        # A second bridge on the same port quits and leaves the first one's chat and status alone.
+        q=subprocess.run([sys.executable,str(home/'bridge.py'),'--dir',str(folder),'--port',str(port),'--host','127.0.0.1'],capture_output=True,timeout=20)
+        time.sleep(1.2); assert q.returncode==1 and (folder/'status.json').exists() and len(stream(home,port)[0])==30
+        print('PASS: a second bridge quits without touching the running one\'s chat')
+        # A refused POST can't carry a second request inside its body.
+        tok=json.loads((home/'config.json').read_text())['token']; inner='POST /setup/newlink HTTP/1.1\r\nHost: localhost\r\n\r\n'
+        for ctype in ('text/plain','application/json'):
+            s=socket.create_connection(('127.0.0.1',port)); s.settimeout(3)
+            s.sendall(('POST /x HTTP/1.1\r\nHost: localhost\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s'%(ctype,len(inner),inner)).encode())
+            r=b''
+            while True:
+                b=s.recv(9999)
+                if not b: break
+                r+=b
+            s.close(); assert r.startswith(b'HTTP/1.1 403') and r.count(b'HTTP/1.1 ')==1, r
+        time.sleep(.3); assert json.loads((home/'config.json').read_text())['token']==tok
+        c=http.client.HTTPConnection('127.0.0.1',port,timeout=5)                          # good requests still share a connection
+        for _ in range(2):
+            c.request('POST','/api/settings',json.dumps({}),{'X-Token':tok,'Content-Type':'application/json'}); a=c.getresponse(); a.read(); assert a.status==200
+        c.close(); print('PASS: a request hidden in a refused POST is never run')
+        p.kill(); p.wait(); p=run_bridge(home,folder,port)
+        chat(folder,10,'new')
+        for last in (ids[-1],'30','junk'): assert stream(home,port,last)[0]==['new%d'%i for i in range(10)], last
+        print('PASS: a page that reconnects after a bridge restart gets every new line')
+    finally: p.kill(); p.wait()
+
+bridge.say=lambda *l:None
+with tempfile.TemporaryDirectory(prefix='phonechat-watch-qc-') as folder:
+    hb=pathlib.Path(folder)/'game.heartbeat'; T=1000000
+    def beat(t): hb.write_text('%d Tester'%t)
+    beat(T); w=bridge.GameWatch(folder); w.step(T)
+    hb.write_text(''); w.step(T+1); assert w.quiet_at is None                             # caught mid-write
+    assert w.step(T+3600) is None and w.quiet_at is None                                   # woke up: not the game's fault
+    beat(T+3602); assert w.step(T+3602) is None and w.quiet_at is None                     # game is back
+    def closes(start):
+        for i in range(1,300):
+            if w.step(start+i)=='close': return i
+    n=closes(T+3602); assert 98<=n<=102, n                                                 # game really gone: 100 s, as before
+    beat(T); w=bridge.GameWatch(folder); w.step(T)
+    for i in range(1,60): assert w.step(T+i) is None                                       # counting down...
+    assert w.step(T+5000) is None; n=closes(T+5000); assert 95<=n<=102, n                  # ...slept: the wait starts over
+    print('PASS: sleep never closes the bridge early; a closed game still does after 100 seconds')
+with tempfile.TemporaryDirectory(prefix='phonechat-rotate-qc-') as folder:
+    f=pathlib.Path(folder)/'feed-Tester.log'; f.write_text(''.join('1000\tls1\tin\tMarlow\tr%d\n'%i for i in range(60)))
+    bridge.store=bridge.Store(); bridge.FEED_ROTATE_BYTES=500; sd=bridge.Sender(folder); t=bridge.Tailer(folder,sd,bridge.Tells(folder,{},lambda:0))
+    real=os.replace
+    def busy(*a): raise PermissionError('in use')
+    os.replace=busy
+    try:
+        for _ in range(3): t.poll_file(str(f))
+    finally: os.replace=real
+    with open(f,'a') as h: h.write('1001\tls1\tin\tMarlow\tlast\n')
+    t.poll_file(str(f)); assert not f.exists()
+    assert [m['body'] for m in bridge.store.by_ch['ls1']]==['r%d'%i for i in range(60)]+['last']
+    print('PASS: a feed file that can\'t be moved yet is retried, never read twice')

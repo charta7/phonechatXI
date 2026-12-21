@@ -7,8 +7,8 @@ const old = c.motdKey('ls1'); c.lsMotd.ls1='A'.repeat(80)+' NEW';
 assert.notEqual(old,c.motdKey('ls1')); console.log('PASS: changed MOTD gets a different dismissal key');
 let resolve;
 c={sending:false, compTarget:()=>({ch:'ls1'}), sjisLen:s=>s.length,lineRoom:()=>127,
- api:()=>new Promise(r=>resolve=r),$:()=>null,leaveWindow:()=>{},NO_ANSWER:'x',pend:{},pendOrder:[],nowSec:()=>123,myName:()=> 'Tester',seenCount:{},schedule:()=>{},Event:class{},toast:console.log};
-vm.createContext(c); vm.runInContext(extract("var drafts =", "function buildComposers("),c); vm.runInContext(extract('function submit(', '// Retry keeps the failed line'),c);
+ api:()=>new Promise(r=>resolve=r),$:()=>null,leaveWindow:()=>{},NO_ANSWER:'x',pend:{},pendOrder:[],nowSec:()=>123,myName:()=> 'Tester',msgs:[],cmdLog:[],seenCount:{},schedule:()=>{},Event:class{},toast:console.log};
+vm.createContext(c); vm.runInContext(extract("var drafts =", "function buildComposers("),c); vm.runInContext(extract('var earlyAck =', 'var es = null;')+extract('function submit(', '// Retry keeps the failed line'),c);
 const inp={value:'first message',dispatchEvent:()=>{}}; c.submit('chat',inp); inp.value='next draft'; resolve({ok:true,parts:[{pid:'123',text:'first message'}]});
 setImmediate(()=>{assert.equal(inp.value,'next draft'); console.log('PASS: pending send preserves edited draft');});
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1]; new vm.Script(script); console.log('PASS: inline JavaScript syntax');
@@ -43,18 +43,24 @@ assert.notEqual(d.readableColor('#000000'),'#000000');assert.equal(d.readableCol
 assert.ok(parseInt(d.readableColor('#8a2be2').slice(3,5),16) < 0xa0, 'a picked deep purple stays purple, not pastel');
 console.log('PASS: dark message colors lighten; white is preserved');
 
-// Retry: the failed line stays until the bridge accepts the new send, and comes back as failed if it doesn't.
+// Retry: the failed line stays until the bridge accepts the new send, and comes back as failed if it refuses.
+// No answer at all means it may have gone out: unconfirmed, so there's no Retry button to send it twice.
 (async()=>{
-  let answer; const mk=()=>{const r={pend:{},pendOrder:[],nowSec:()=>1,myName:()=>'T',schedule:()=>{},toast:()=>{},NO_ANSWER:'x',api:()=>answer()};vm.createContext(r);
-    vm.runInContext(extract('function retrySend(', 'document.addEventListener("click", function (e) {\n  var r ='),r);
+  let answer; const mk=()=>{const r={pend:{},pendOrder:[],msgs:[],cmdLog:[],setTimeout:()=>0,nowSec:()=>1,myName:()=>'T',schedule:()=>{},toast:()=>{},NO_ANSWER:'x',api:()=>answer()};vm.createContext(r);
+    vm.runInContext(extract('var earlyAck =', 'var es = null;')+extract('function retrySend(', 'document.addEventListener("click", function (e) {\n  var r ='),r);
     r.pend.p1={pid:'p1',pending:true,ch:'ls1',peer:'',body:'hi',state:'failed',reason:'Not in a linkshell',retry:{target:'ls1',peer:'',text:'hi'}};return r;};
   let r=mk(); answer=()=>Promise.reject(new Error('down')); r.retrySend('p1'); assert.equal(r.pend.p1.state,'sending');
-  await new Promise(s=>setImmediate(s)); assert.equal(r.pend.p1.state,'failed'); assert.equal(r.pend.p1.reason,'Not in a linkshell');
+  await new Promise(s=>setImmediate(s)); assert.equal(r.pend.p1.state,'unconfirmed'); r.retrySend('p1'); assert.equal(r.pend.p1.state,'unconfirmed');
   r=mk(); answer=()=>Promise.resolve({ok:false,error:'Paused'}); r.retrySend('p1'); await new Promise(s=>setImmediate(s));
   assert.equal(r.pend.p1.state,'failed'); assert.equal(r.pend.p1.reason,'Paused');
   r=mk(); answer=()=>Promise.resolve({ok:true,parts:[{pid:'p2',text:'hi'}]}); r.retrySend('p1'); r.retrySend('p1'); await new Promise(s=>setImmediate(s));
   assert.equal(r.pend.p1,undefined); assert.equal(r.pend.p2.state,'sending'); assert.equal(r.pendOrder.length,1);
-  console.log('PASS: Retry keeps the line until the bridge accepts it, restores it on failure, ignores a double tap');
+  console.log('PASS: Retry keeps the line until the bridge accepts it, restores it on refusal, never offers a second send without an answer, ignores a double tap');
+  // The echo or the bridge's news can beat the answer to the send: no duplicate, nothing stuck on "sending".
+  r=mk(); delete r.pend.p1; r.msgs.push({pid:'p3',body:'hi'}); r.addPend({pid:'p3',state:'sending'}); assert.equal(r.pend.p3,undefined);
+  r.onAck({pid:'p4',state:'failed',reason:'no'}); r.addPend({pid:'p4',state:'sending'}); assert.equal(r.pend.p4.state,'failed'); assert.equal(r.pend.p4.reason,'no');
+  r.addPend({pid:'p5',state:'sending'}); assert.equal(r.pend.p5.state,'sending');
+  console.log('PASS: an echo or failure that arrives before the send is answered is not lost or doubled');
 })();
 
 // Search: every channel at once, newest first, hidden channels left out, capped; and the pane window around a hit.

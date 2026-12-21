@@ -2,6 +2,23 @@
 
 Versioning: a patch (like 1.1.1) is fixes, looks, phone-side changes and new `!` commands from the server's own command list. It reads nothing new from the game. A minor version (like 1.2.0) changes what phonechatXI reads from the game, or sends something that isn't on the server's command list, and goes to staff for review first; it isn't released until they sign off.
 
+## 1.1.3 (December 2026)
+
+Bug fixes. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One change with `/pchat server other`: Auction House sales now show there too.
+
+### Fixes
+- After the bridge restarted (an update, or `/pchat stop` and `/pchat start`), an open phone page could look connected but show no new chat until you reloaded it. It now picks up again by itself.
+- The bridge could close as soon as the computer woke from sleep, because it counted the sleep as the game being gone. Sleep no longer counts.
+- Starting a second bridge by accident cleared the chat on your phone. The second one now stops before it touches anything. On Windows, two bridges could also share the same port; they no longer can.
+- If you tapped Retry on a failed line and no answer came back, the Retry button stayed, and tapping it again could send the line twice. The line now says to check in game first.
+- On slow Wi-Fi, a line you sent could show twice, with one copy stuck on "sending...".
+- "No response from the game" could flash for a second when nothing was wrong.
+- On Windows, a very long session could show old lines again.
+- A web page open on the computer running the bridge could make it replace your phone link. It couldn't read chat or send anything. That's closed.
+
+### Other servers
+- Auction House sales show in Alerts on every server now. With Other server on, 1.1.2 left them out. They come from the same server notices the addon already reads.
+
 ## 1.1.2 (November 2026)
 
 Mostly phone-side changes and fixes. A few things change in the addon or what it sends: Auction House sales and Summit of the Stars perk announcements now reach the phone (from the same server notice messages it already reads; no new message mode), the Server tab can send one new command from the server's own list (`!bond`), auto-translate is read one block at a time so items keep their links, the bridge starts properly under VanaCore, and a new Other server setting turns the CatsEye-only parts off for players elsewhere (it only removes; nothing new is read or sent). Everything else it reads and sends is the same as 1.1.1.

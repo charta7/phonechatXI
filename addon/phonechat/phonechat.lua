@@ -1,5 +1,5 @@
 --[[
-    phonechat v1.1.2 (phonechatXI)
+    phonechat v1.1.3 (phonechatXI)
 
     Mirrors chat to a feed file that the phonechatXI bridge serves to your phone,
     and types the replies you send from the phone, one line at a time.
@@ -36,7 +36,7 @@
 
 addon.name    = 'phonechat'
 addon.author  = 'Charta'
-addon.version = '1.1.2'
+addon.version = '1.1.3'
 addon.desc    = 'phonechatXI: mirrors chat to your phone and types the replies you send from it.'
 addon.link    = ''
 
@@ -259,8 +259,8 @@ local NOTICE_MODES = { [9] = true, [121] = true, [127] = true, [131] = true, [14
 
 -- Server profiles. CatsEyeXI is the default and is what this addon has always done. "other" is for
 -- any other server: it only turns CatsEye's extras off and never adds anything. With it, no ! server
--- command is ever typed, and CatsEye-only notices (Populox ventures, Party Finder ads, Auction House
--- sales, Summit of the Stars) aren't picked out. Chat, tells, emotes and bazaar visits work the same.
+-- command is ever typed, and CatsEye-only notices (Populox ventures, Party Finder ads, Summit of the
+-- Stars) aren't picked out. Chat, tells, emotes, bazaar visits and Auction House sales work the same.
 -- Picked with /pchat server or in the /pchat window, saved in addon-settings.txt, which the bridge reads.
 local PROFILES = {
     catseye = { label = 'CatsEyeXI',    commands = true,  extras = true  },
@@ -979,12 +979,12 @@ local function system_line(text, from_reply)
     -- Auction House sales, as CatsEye sends them on mode 121 (captured Nov 22, 2026):
     --   Your 'Bird feather' has sold to Charta for 7000 gil!
     -- Only from the notice modes already read here; this adds no mode, it lets one more kind of
-    -- server notice through to the phone's Alerts.
-    if not extras then return false end
+    -- server notice through to the phone's Alerts. Not a CatsEye extra, so every server setting gets it.
     if not from_reply and low:find('has sold to ', 1, true) and low:find(' gil', 1, true) then
         emit('sale', 'in', '', text)
         return true
     end
+    if not extras then return false end
     -- Summit of the Stars announcements, from the same notice modes. They show with the other server
     -- notices in Alerts. CatsEye words them two ways (both seen Nov 22, 2026):
     --   A new Summit of the Stars perk is now active: Reraise

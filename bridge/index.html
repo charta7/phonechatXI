@@ -1255,6 +1255,15 @@ function onMsg(m) {
   }
   schedule();
 }
+// The bridge's news about a line can beat its answer to the send itself (slow Wi-Fi). Kept here until then.
+var earlyAck = {}, earlyCount = 0;
+function addPend(p) {
+  if (msgs.some(function (m) { return m.pid === p.pid; })) return;   // the game has already shown it
+  pend[p.pid] = p;
+  pendOrder.push(p.pid);
+  var a = earlyAck[p.pid];
+  if (a) { delete earlyAck[p.pid]; onAck(a); }
+}
 function onAck(a) {
   var p = pend[a.pid];
   if (a.pid && a.pid.charAt(0) === "c") {
@@ -1263,6 +1272,8 @@ function onAck(a) {
     return;
   }
   if (!p) {
+    if (++earlyCount > 400) { earlyAck = {}; earlyCount = 0; }
+    earlyAck[a.pid] = a;
     // The game showed the line (so it's in chat already), then refused it: mark that chat line failed.
     if (a.state === "failed") {
       msgs.forEach(function (m) { if (m.pid === a.pid) { m.failed = true; m.reason = a.reason || ""; } });
@@ -1282,7 +1293,11 @@ function connect() {
   es.addEventListener("hello", function (ev) {
     var j = {};
     try { j = JSON.parse(ev.data); } catch (e) {}
-    if (lastBoot !== null && j.boot !== lastBoot) { msgs = []; byId = {}; gameQuiet = 0; }
+    if (lastBoot !== null && j.boot !== lastBoot) {
+      msgs = []; byId = {}; gameQuiet = 0;
+      // Lines still "sending" from before: if the bridge still knows them it says so again right after this.
+      Object.keys(pend).forEach(function (k) { if (pend[k].state === "sending") pend[k].state = "unconfirmed"; });
+    }
     lastBoot = j.boot;
     setConnected(true);
     refreshStatus();
@@ -1966,8 +1981,7 @@ function submit(ctx, inp) {
     if (!j.ok) { toast(j.error || "Could not send."); return; }
     finishDraft(inp, submittedKey, submittedValue);
     (j.parts || []).forEach(function (p) {
-      pend[p.pid] = {pid: p.pid, pending: true, ch: t.ch, peer: t.peer || "", body: p.text, ts: nowSec(), state: "sending", dir: "out", name: myName(), retry: {target: t.ch, peer: t.peer || "", text: p.text}};
-      pendOrder.push(p.pid);
+      addPend({pid: p.pid, pending: true, ch: t.ch, peer: t.peer || "", body: p.text, ts: nowSec(), state: "sending", dir: "out", name: myName(), retry: {target: t.ch, peer: t.peer || "", text: p.text}});
     });
     seenCount["pane-" + ctx] = undefined;
     leaveWindow($("pane-" + ctx));   // you sent a line from a pane that was showing older chat: go back to live to see it
@@ -1975,8 +1989,9 @@ function submit(ctx, inp) {
     schedule();
   }).catch(function () { sending = false; toast(NO_ANSWER); });
 }
-// Retry keeps the failed line on screen until the bridge takes the new send. If the retry fails too,
-// the line goes back to "failed" with its Retry button, so the text is never lost.
+// Retry keeps the failed line on screen until the bridge takes the new send. If the bridge refuses it, the
+// line goes back to "failed" with its Retry button. If no answer comes back, the line may have gone out, so
+// it turns "unconfirmed" (check in game) and has no Retry. Either way the text is never lost.
 function retrySend(pid) {
   var p = pend[pid];
   if (!p || p.state !== "failed") return;
@@ -1987,11 +2002,10 @@ function retrySend(pid) {
     if (!j.ok) { toast(j.error || "Could not send."); failAgain(j.error); return; }
     delete pend[pid];
     (j.parts || []).forEach(function (q) {
-      pend[q.pid] = {pid: q.pid, pending: true, ch: p.ch, peer: p.peer, body: q.text, ts: nowSec(), state: "sending", dir: "out", name: myName(), retry: p.retry};
-      pendOrder.push(q.pid);
+      addPend({pid: q.pid, pending: true, ch: p.ch, peer: p.peer, body: q.text, ts: nowSec(), state: "sending", dir: "out", name: myName(), retry: p.retry});
     });
     schedule();
-  }).catch(function () { toast(NO_ANSWER); failAgain(); });
+  }).catch(function () { toast(NO_ANSWER); p.state = "unconfirmed"; schedule(); });
 }
 document.addEventListener("click", function (e) {
   var r = e.target.closest("[data-retry]");

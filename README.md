@@ -1,7 +1,9 @@
 <p align="center"><img src="docs/header.png" alt="phonechatXI" width="640"></p>
 
 > [!NOTE]
-> **v1.1.2 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
+> **v1.1.3 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
+>
+> 1.1.3 is bug fixes for 1.1.2: on CatsEyeXI it reads and sends the same things.
 >
 > What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md). v1.1.1 was a GitHub-only release, and 1.1.2 replaces it.
 
@@ -81,7 +83,7 @@ What it can send is a fixed list: `/l`, `/l2`, `/p`, `/t`, `/s`, `/sh`, the stoc
 
 ## Install
 
-Download a zip from [Releases](../../releases): v1.1.2 (the current one, waiting on approval) or v1.1.0 (the approved one). It's under Assets; the "Source code" downloads are the whole repo, not the addon.
+Download a zip from [Releases](../../releases): v1.1.3 (the current one, waiting on approval) or v1.1.0 (the approved one). It's under Assets; the "Source code" downloads are the whole repo, not the addon.
 
 ### Steam Deck
 
@@ -158,7 +160,7 @@ The bridge lives in the phonechat folder. On the Deck it's a Linux program, so i
 
 On Windows the bridge window shows your phone link and notes when the game or a phone connects. On the Deck it runs in the background and writes to `~/phonechat/bridge.log`. `/pchat stop` turns it off, and on Windows closing its window does too.
 
-If the game closes or freezes, or the addon is unloaded, the bridge window and the phone say so after 10 seconds, and the bridge closes itself 90 seconds later unless the game comes back. A bridge that has never seen the game, like one started from Desktop Mode, stays open.
+If the game closes or freezes, or the addon is unloaded, the bridge window and the phone say so after 10 seconds, and the bridge closes itself 90 seconds later unless the game comes back. Time the computer spends asleep doesn't count. A bridge that has never seen the game, like one started from Desktop Mode, stays open.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-phonechatXI bridge v1.1.2
+phonechatXI bridge v1.1.3
 
 Tails feed-<Character>.log files written by the phonechat addon, keeps recent
 history in memory, serves the phone page on your home network, and passes
@@ -44,7 +44,7 @@ from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def build_id():
@@ -149,7 +149,7 @@ class Store:
         with self.cond:
             for ch, dq in self.by_ch.items():
                 self.by_ch[ch] = deque(m for m in dq if keep and keep(m))
-            self.boot = int(time.time() * 1000)
+            self.boot = max(int(time.time() * 1000), self.boot + 1)
             self.cond.notify_all()
 
 
@@ -674,12 +674,18 @@ class Tailer(threading.Thread):
             old = path + ".old"
             try:
                 os.replace(path, old)
+            except OSError:
+                return      # in use right now (Windows): keep our place and try again on the next check
+            try:
                 with open(old, "rb") as f:
                     f.seek(st["off"])
                     rest = f.read()
-                os.remove(old)
             except OSError:
                 rest = b""
+            try:
+                os.remove(old)
+            except OSError:
+                pass
             data = st["buf"] + rest
             st["off"], st["buf"] = 0, b""
             for line in data.split(b"\n"):
@@ -773,11 +779,15 @@ class GameWatch:
     """Reads game.heartbeat, which the addon rewrites every 2 seconds ("time name").
     Says in the window when the game goes quiet, and decides when to close.
     It only acts once it has seen the game since the bridge started, so a bridge started without
-    the game (Desktop Mode, the test tools) never closes by itself."""
+    the game (Desktop Mode, the test tools) never closes by itself.
+    Time the computer spends asleep isn't counted: after a wake-up the game gets the full wait again."""
 
     def __init__(self, folder):
         self.path = os.path.join(folder, "game.heartbeat")
         self.seen = False
+        self.last_beat = None         # the last heartbeat that could be read
+        self.last_step = None         # when step() last ran; it runs about once a second
+        self.woke_at = None           # when the computer last woke from sleep
         self.quiet_at = None          # when the game was last heard from, while it's quiet
         self.warned = set()           # countdown lines already printed
 
@@ -792,6 +802,17 @@ class GameWatch:
     def step(self, now):
         """Returns "close" when it's time to close, else None. Prints what's happening."""
         beat, name = self.read()
+        if beat is None:
+            beat = self.last_beat     # caught while the addon was rewriting the file: go by the one before
+        else:
+            self.last_beat = beat
+        if self.last_step is not None and now - self.last_step > GAME_QUIET_SECONDS:
+            # This check was held up far longer than a second: the computer was asleep.
+            self.woke_at = now
+            if self.quiet_at is not None:
+                self.quiet_at = now   # already counting down: start the wait over
+                self.warned = set()
+        self.last_step = now
         alive = beat is not None and now - beat < GAME_QUIET_SECONDS
         if alive:
             if not self.seen:
@@ -806,7 +827,9 @@ class GameWatch:
         if not self.seen:
             return None
         if self.quiet_at is None:
-            self.quiet_at = beat if beat is not None else now - GAME_QUIET_SECONDS
+            if self.woke_at is not None and now - self.woke_at < GAME_QUIET_SECONDS:
+                return None           # just woke up: give the game a moment to say it's there
+            self.quiet_at = now - GAME_QUIET_SECONDS
             say("No response from the game for %d seconds." % GAME_QUIET_SECONDS,
                 "The game may have closed or frozen, or the addon was unloaded. You can:",
                 "  - close this window now,",
@@ -937,7 +960,7 @@ def clear_status(folder):
 
 def start_fresh(folder):
     """Privacy: empty the feed and outbox files when the bridge starts."""
-    for pattern in ("feed-*.log", "outbox-*.log"):
+    for pattern in ("feed-*.log", "feed-*.log.old", "outbox-*.log"):
         for p in glob.glob(os.path.join(folder, pattern)):
             try:
                 os.truncate(p, 0)
@@ -1008,6 +1031,17 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def refuse(self, code, body):
+        """Turn a POST away without acting on it, and close the connection. Its body was never read; on a
+        connection left open, that body would be taken for the next request."""
+        self.close_connection = True
+        self.send_body(code, body)
+        try:
+            self.connection.settimeout(1)      # read off what was sent, so the answer isn't lost to a reset
+            self.rfile.read(min(max(int(self.headers.get("Content-Length") or 0), 0), PREFS_MAX))
+        except (OSError, ValueError):
+            pass
+
     def send_body(self, code, body, ctype="text/plain; charset=utf-8"):
         data = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(code)
@@ -1016,6 +1050,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(data)
 
@@ -1088,26 +1124,28 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         if not host_ok(self.headers.get("Host")):
-            self.send_body(403, "bad host")
+            self.refuse(403, "bad host")
             return
         if u.path == "/setup/newlink":
             # Only from the computer running the bridge, and only from its own /setup page.
             origin = self.headers.get("Origin") or ""
             local = ("http://localhost:%d" % self.server.server_port, "http://127.0.0.1:%d" % self.server.server_port)
             if self.client_address[0] not in ("127.0.0.1", "::1") or (origin and origin not in local):
-                self.send_body(403, "forbidden")
+                self.refuse(403, "forbidden")
                 return
             new_link()
+            self.close_connection = True
             self.send_response(303)
             self.send_header("Location", "/setup")
+            self.send_header("Connection", "close")
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
         if not self.token_ok(self.headers.get("X-Token") or ""):
-            self.send_body(403, "forbidden")
+            self.refuse(403, "forbidden")
             return
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
-            self.send_body(415, "json only")
+            self.refuse(415, "json only")
             return
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -1117,7 +1155,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError
         except ValueError:
-            self.send_body(400, "bad request")
+            self.refuse(400, "bad request")
             return
 
         try:
@@ -1166,10 +1204,10 @@ class Handler(BaseHTTPRequestHandler):
             Handler.phones.add(ip)
         if new_phone:
             say("Phone connected from %s." % ip)
-        try:
-            last = int(self.headers.get("Last-Event-ID") or 0)
-        except ValueError:
-            last = 0
+        # Where this page left off: "<boot>-<message number>". Numbers start over with each boot, so a place
+        # from another boot means nothing here and the page gets everything there is.
+        m = re.fullmatch(r"(\d{1,20})-(\d{1,20})", self.headers.get("Last-Event-ID") or "")
+        last_boot, last = (int(m.group(1)), int(m.group(2))) if m else (None, 0)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-store")
@@ -1193,14 +1231,14 @@ class Handler(BaseHTTPRequestHandler):
                     boot_now = store.boot
                 out = []
                 if boot_now != my_boot:
-                    if my_boot is not None:
-                        last = 0                 # history was reset: send everything again
-                    my_boot = boot_now
+                    if last_boot != boot_now:
+                        last = 0                 # another boot, or history was reset: send everything
+                    my_boot = last_boot = boot_now
                     out.append("event: hello\ndata: %s\n\n" % json.dumps({"boot": boot_now}))
                     with store.cond:
                         items = store._since(last)
                 for m in items:
-                    out.append("id: %d\ndata: %s\n\n" % (m["id"], json.dumps(m, ensure_ascii=False)))
+                    out.append("id: %d-%d\ndata: %s\n\n" % (my_boot, m["id"], json.dumps(m, ensure_ascii=False)))
                     last = m["id"]
                 if not out:
                     out.append(": ping\n\n")
@@ -1212,6 +1250,8 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    # On Windows "reuse" lets two bridges sit on the same port at once. Without it the second one is told no.
+    allow_reuse_address = os.name != "nt"
 
     def handle_error(self, request, client_address):
         # A phone that locks or switches apps drops its connection: normal, not worth a traceback in the window.
@@ -1253,6 +1293,17 @@ def main():
     cfg.setdefault("dir", os.path.dirname(HERE))
     cfg.setdefault("port", 8765)
     cfg.setdefault("save_tells", False)
+    # Claim the port before touching any file: if a bridge is already running, this one stops here and leaves
+    # its chat, settings and status alone. Nothing is answered until serve_forever() at the end.
+    port = int(cfg["port"])
+    try:
+        httpd = Server((args.host, port), Handler)
+    except OSError as exc:
+        say("Can't start: port %d is already in use (%s)." % (port, exc),
+            "Another phonechatXI bridge may already be running. Close it and try again,",
+            "or start this one on another port: start.sh --port 8780 (start-bridge.bat --port 8780).")
+        sys.exit(1)
+    httpd.daemon_threads = True
     if cfg.get("scrollback") in SCROLLBACK:
         store.mult = int(cfg["scrollback"])
     if not cfg.get("token"):
@@ -1277,7 +1328,6 @@ def main():
         except OSError:
             pass
     keep_previous_prefs(folder, build_id())
-    port = int(cfg["port"])
     url = "http://%s:%d/?t=%s" % (lan_ip(), port, cfg["token"])
 
     sender = Sender(folder)
@@ -1336,14 +1386,6 @@ def main():
     atexit.register(clear_status, folder)
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
 
-    try:
-        httpd = Server((args.host, port), Handler)
-    except OSError as exc:
-        say("Can't start: port %d is already in use (%s)." % (port, exc),
-            "Another phonechatXI bridge may already be running. Close it and try again,",
-            "or start this one on another port: start.sh --port 8780 (start-bridge.bat --port 8780).")
-        sys.exit(1)
-    httpd.daemon_threads = True
     threading.Thread(target=status_loop, daemon=True).start()
     banner(url, port, folder)
     say("Bridge started. Waiting for the game...")
