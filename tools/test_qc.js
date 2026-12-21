@@ -227,3 +227,20 @@ console.log('PASS: dark message colors lighten; white is preserved');
   assert.equal(r.lineLinks('go to www.bg-wiki.com!')[0].href,'https://www.bg-wiki.com/');
   console.log('PASS: web addresses keep a closing bracket that belongs to them');
 }
+
+// Alerts: newest section first, a live VNM (Infinity) on top, ties in a fixed order.
+{
+  const a={}; vm.createContext(a); vm.runInContext(extract('function alertOrder(', '// Keyed by time and text'),a);
+  assert.deepEqual(Array.from(a.alertOrder({vent:Infinity,mentions:5,sales:9,bazaar:0,notices:7})),['vent','sales','notices','mentions','bazaar']);
+  assert.deepEqual(Array.from(a.alertOrder({vent:0,mentions:0,sales:0,bazaar:0,notices:0})),['vent','mentions','sales','bazaar','notices']);
+  console.log('PASS: Alerts sections go newest first, a live VNM on top');
+}
+// Every Settings row that opens a page points at one that exists, and no setting got lost in the move.
+{
+  const pages=extract('var SET_PAGES = {','function renderSettings('), names=new Set([...pages.matchAll(/^  (\w+): \["/gm)].map(m=>m[1]));
+  for(const m of pages.matchAll(/snav\("(\w+)"/g)) assert.ok(names.has(m[1]),m[1]);
+  for(const m of html.matchAll(/data-open="(\w+)"/g)) assert.ok(names.has(m[1]),m[1]);
+  for(const k of ['"skin"','"font"','"density"','"times"','"channelText"','"size"','"clock"','"calls"','"bazaar"','"caps"','"autocorrect"','"scrollback"','"save_tells"','"wikiAll"','"export"','"import"','"restoreprev"','"resetall"','"resetlook"','"emoreset"','"clear"','"qr"','"debug"','watchin','emoin','data-color'])
+    assert.ok((pages+extract('function skinSegs(','function previewHtml(')).includes(k==='"skin"'?'data-seg="skin"':k),k);
+  console.log('PASS: Settings pages all exist and every setting is still there');
+}

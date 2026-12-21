@@ -1,6 +1,6 @@
 # Release verification
 
-Record the ZIP build identifier from Settings → Copy debug info with each result.
+Record the ZIP build identifier from Settings → Copy details with each result.
 
 ## Capture boundary
 - Review any diff touching addon chat modes, injected-line handling, packet handlers, command allowlists, or bridge input handling explicitly before release.

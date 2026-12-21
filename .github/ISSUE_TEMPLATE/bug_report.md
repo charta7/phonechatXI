@@ -15,7 +15,7 @@ labels: bug
 2.
 
 **Debug info**
-On the phone page: Settings, then Copy debug info, and paste it here. It doesn't include your phone link or any chat.
+On the phone page: Settings, then Copy details, and paste it here. It doesn't include your phone link or any chat.
 
 ```
 paste here
@@ -27,7 +27,7 @@ paste here
 
 Please don't paste your phone link, QR code, or chat logs with other players' messages.
 
-**Build identifier** (from Copy debug info):
+**Build identifier** (from Copy details):
 
 **Installation**: fresh install / upgrade (previous version):
 

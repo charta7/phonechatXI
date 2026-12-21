@@ -4,7 +4,7 @@ Versioning: a patch (like 1.1.1) is fixes, looks, phone-side changes and new `!`
 
 ## 1.1.3 (December 2026)
 
-Bug fixes, and an Edit button for lines that didn't go through. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One change with `/pchat server other`: Auction House sales now show there too.
+Bug fixes, a cleaner Settings, and an Edit button for lines that didn't go through. On CatsEyeXI the addon reads and sends exactly what 1.1.2 did. One change with `/pchat server other`: Auction House sales now show there too.
 
 ### Fixes
 - After the bridge restarted (an update, or `/pchat stop` and `/pchat start`), an open phone page could look connected but show no new chat until you reloaded it. It now picks up again by itself.
@@ -19,6 +19,13 @@ Bug fixes, and an Edit button for lines that didn't go through. On CatsEyeXI the
 - "Waiting for the game" could stay up for half a minute after chat had started coming in. It now goes away with the first line.
 - Item names showed raw braces, like {{Ridill}}, in the Tells list and in search results.
 - Tapping Retry on a line in Chat could also aim the box at that line, or open the tell. It only retries now.
+- Tapping a button in Settings right after typing in a box did nothing the first time.
+
+### Settings, Server and Alerts
+- Settings opens as a short menu: Appearance, Alerts, Chat, Connection, Backup and About. Each row shows what's set now. Connection status, the QR code and Copy details (for bug reports) are on the menu itself. Every setting is still there, with shorter wording, and yours carry over.
+- Channel colors have their own page, with the preview on top.
+- Alerts shows only the sections that have something in them, newest first. A VNM that's up stays at the top.
+- The Server tab no longer repeats your favorites above the box. They're still at the top of the list.
 
 ### Unsent lines
 - A line that failed, or that the game didn't confirm, has an Edit button. It puts the text back in the box so you don't have to retype it. Nothing is sent until you tap Send, and it never replaces something you're already writing.

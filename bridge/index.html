@@ -298,6 +298,11 @@ body.kb #tab-chat>.panewrap{margin-top:6px}
 .abody{font-size:15px}
 .vgrid.sm{width:auto;height:auto;padding:1px 6px;font-size:12px}
 .empty.sm{padding:6px 2px 10px;font-size:13.5px;text-align:left}
+#alerts{display:flex;flex-direction:column}
+#alerts>*{flex:none}
+#noalerts{order:9}
+.addname{display:flex;align-items:center;gap:12px;padding:16px 0;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.addname span{flex:1}
 #alerts .sect{margin-top:6px}
 #alerts .shead{padding:0 0 8px}
 .vcard{margin-bottom:10px}
@@ -307,6 +312,29 @@ body.kb #tab-chat>.panewrap{margin-top:6px}
 .srow .m{flex:1;min-width:0}
 .srow .m div{font-size:15.5px}
 .srow .m small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px;line-height:1.35}
+/* Settings: a short menu, with a page per group. The tiles take their colors from the skin. */
+.scard{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:11px 14px;border:1px solid var(--edge2);border-radius:6px;background:var(--raise)}
+.scard>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.scard.on>i{background:var(--ok)}
+.scard .m{flex:1;min-width:0}
+.scard small,.snav small{display:block;font-size:13px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+.snav{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;color:var(--text)}
+.snav .m{flex:1;min-width:0}
+.snav b{display:block;font-weight:400;font-size:16.5px}
+.snav:active{filter:brightness(1.2)}
+.snav svg,.stile svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.snav>svg{flex:none;color:var(--mute)}
+.stile{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--edge2);border-radius:4px;background:var(--chip);color:var(--gold)}
+.sdots{display:flex;gap:4px}
+.sdots i{width:11px;height:11px;border-radius:50%}
+.sbug{display:flex;align-items:center;gap:12px;padding:20px 0 28px;font-size:13px;line-height:1.4;color:var(--mute)}
+.sbug span{flex:1}
+#settings .srow{min-height:56px;box-sizing:border-box;padding:7px 0}
+#settings .srow.col{padding:12px 0 14px}
+#settings .segs button{min-height:40px}
+#settings :is(.linkbtn,.dangerbtn){min-height:40px}
+#settings .swatch{width:50px;height:38px}
+#settings .srow .code{flex:none;font-size:14px}
 .srow.col{flex-direction:column;align-items:stretch;gap:10px;padding-bottom:14px}
 .field{box-sizing:border-box;width:100%;padding:12px 16px;border:1px solid var(--edge);border-radius:12px;background:var(--pane);color:var(--text);font-size:16px;font-family:inherit;outline:none}
 .field:focus{border-color:var(--gold)}
@@ -378,10 +406,6 @@ body.skin-onyx .emtiles button{background:#0c0c0e;border-color:#2a2a30;box-shado
 .cmdlog .cl2.reply span:last-child{color:var(--ok)}
 .cmdlog .cl2.bad span:last-child{color:var(--bad)}
 .cmdlog .cl2.wait span:last-child{color:var(--mute)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;border-top:1px solid var(--line);scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;padding:7px 12px;border:1px solid #5a4620;border-radius:999px;font-size:13px;color:var(--gold);background:#1a1730;font-family:var(--mono);white-space:nowrap}
-.chips button.all{border:1px dashed var(--edge2);color:var(--mute);font-family:var(--sans);background:none}
 .crow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .crow .m{flex:1;min-width:0;text-align:left}
 .crow .m div{font-family:var(--mono);font-size:15px;color:var(--gold)}
@@ -502,7 +526,6 @@ body.skin-yuna .vcard{background:#15131f;border-color:rgba(189,168,242,.3)}
 body.skin-yuna .vzone{background:#1b1f30;line-height:1.35}
 body.skin-yuna{line-height:1.3}
 body.skin-yuna #toast{background:#1b1f30;border-color:#3a4166}
-body.skin-yuna .chips button{border-color:#3a4166}
 @keyframes yin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes yglow{0%{opacity:0;transform:translateY(6px);filter:drop-shadow(0 0 5px rgba(189,168,242,.6))}22%{opacity:1;transform:none;filter:drop-shadow(0 0 5px rgba(189,168,242,.55))}100%{opacity:1;transform:none;filter:drop-shadow(0 0 5px rgba(189,168,242,0))}}
 body.skin-yuna .fresh{animation:yin .2s ease-out}
@@ -539,7 +562,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 :where(body){--r-ctl:4px;--r-win:6px}
 /* 1. Corners */
 :where(body) :is(.chipb,.tgt,.linkbtn,.dangerbtn,.cd,.pill-on,.seg,.segs,.pencil,.field,.sinput,.iconbtn,.send,.emob,.failbox,.opt .oc,.av,.search),
-:where(body) :is(.emostrip,.emrecent,.sbtns,.chips,.emtiles,.emtiles.jobs) button,
+:where(body) :is(.emostrip,.emrecent,.sbtns,.emtiles,.emtiles.jobs) button,
 :where(body) .comp :is(textarea,input,input.mono),
 :where(body) .comp.chat textarea{border-radius:var(--r-ctl)}
 :where(body) :is(.pane,.motd,.banner,.acard,.vcard,.skinnote,.opt),
@@ -610,7 +633,7 @@ body.skin-classic .opt.sel::before{border-left-color:var(--gold);margin-right:6p
 /* 12. Classic: only the two windows (header, chat) carry the bright frame. Controls inside get a quieter line. */
 body.skin-classic .chipb.on,body.skin-classic .tgt,body.skin-classic .seg,body.skin-classic .segs,body.skin-classic .motd,body.skin-classic .search{border-color:rgba(226,232,255,.4)}
 body.skin-classic .comp input,body.skin-classic .comp textarea{border-color:rgba(226,232,255,.34)}
-body.skin-classic .emtiles button,body.skin-classic .emrecent button,body.skin-classic .chips button{border-color:rgba(226,232,255,.38)}
+body.skin-classic .emtiles button,body.skin-classic .emrecent button{border-color:rgba(226,232,255,.38)}
 /* 13. Yunas follows the same shapes. Its palette, font, lavender edge, glow and pink-to-violet gradients stay. */
 body.skin-yuna .pane{border-radius:var(--r-win)}
 body.skin-yuna .comp textarea,body.skin-yuna .comp input{border-radius:var(--r-ctl)}
@@ -674,6 +697,12 @@ body.skin-game :is(#i-ls1,#i-ls2) circle{r:6.5px;stroke:#000;stroke-width:1.5px}
 <symbol id="i-bang" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="4" style="fill:var(--icobox,#2a3466);stroke:var(--icoline,none);stroke-width:1.5"/><path d="M10 5.6v5.6" style="stroke:var(--icofg,#d9b45a)" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.3" style="fill:var(--icofg,#d9b45a)"/></symbol>
 <symbol id="i-cmd" viewBox="0 0 20 20"><rect x="1.5" y="3" width="17" height="14" rx="3" fill="#2a3466"/><path d="M5 7.5l3.5 2.5L5 12.5M10.5 13h4.5" fill="none" stroke="#d9b45a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-gear" viewBox="0 0 20 20"><path d="M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm7.3 4.7l-1.7-.3a5.9 5.9 0 00-.5-1.2l1-1.4-1.2-1.2-1.4 1a5.9 5.9 0 00-1.2-.5l-.3-1.7H9.1l-.3 1.7c-.4.1-.8.3-1.2.5l-1.4-1L5 8.3l1 1.4c-.2.4-.4.8-.5 1.2l-1.7.3v1.8l1.7.3c.1.4.3.8.5 1.2l-1 1.4L6.2 17l1.4-1c.4.2.8.4 1.2.5l.3 1.7h1.8l.3-1.7c.4-.1.8-.3 1.2-.5l1.4 1 1.2-1.2-1-1.4c.2-.4.4-.8.5-1.2l1.7-.3z" style="fill:var(--ico,#8e9ac0)" transform="translate(0 -1)"/></symbol>
+<symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3c4 5 6 7.600 6 11a6 6 0 0 1-12 0c0-3.400 2-6 6-11z"/></symbol>
+<symbol id="i-names" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.010M11 10h.010M15 10h.010M8 14h8"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 10a12 12 0 0 1 16 0M7 13.500a7.500 7.500 0 0 1 10 0M10 17a3.200 3.200 0 0 1 4 0"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M4 16v4h16v-4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 8h.010"/></symbol>
 <symbol id="i-back" viewBox="0 0 20 20"><path d="M12.5 3.5L6 10l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-send" viewBox="0 0 20 20"><path d="M3 10l14-7-5 14-3-6z" fill="#1a1405"/></symbol>
 <symbol id="i-ext" viewBox="0 0 20 20"><path d="M11 3.5h5.5V9M16.3 3.7L9.5 10.5" fill="none" style="stroke:var(--ico,#8e9ac0)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 12v3.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.8a1.3 1.3 0 0 1 1.3-1.3H8" fill="none" style="stroke:var(--ico,#8e9ac0)" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -711,13 +740,12 @@ body.skin-game :is(#i-ls1,#i-ls2) circle{r:6.5px;stroke:#000;stroke-width:1.5px}
         <div class="emseg" id="modeseg" hidden></div>
         <div class="list srvlist" id="cmdlist"></div>
         <div class="cmdlog" id="pane-cmd"><div class="inner"></div></div>
-        <div class="chips" id="cmdchips"></div>
         <div class="comp" data-comp="cmd" style="border-top:0"></div>
       </div>
     </section>
     <section class="tab" id="tab-alerts">
       <div class="top"><div class="big">Alerts</div><div class="row"><div class="pill-on off" data-bridge><i></i><span>Bridge OFF</span></div><button class="iconbtn" data-go="settings" aria-label="Settings"><svg class="i" width="20" height="20"><use href="#i-gear"/></svg></button></div></div>
-      <div class="list" id="alerts"><div id="vent"></div><div id="mentions"></div><div id="sales"></div><div id="bazaar"></div><div id="notices"></div></div>
+      <div class="list" id="alerts"><div id="vent"></div><div id="mentions"></div><div id="sales"></div><div id="bazaar"></div><div id="notices"></div><div id="noalerts"></div></div>
     </section>
   </div>
 
@@ -747,7 +775,7 @@ body.skin-game :is(#i-ls1,#i-ls2) circle{r:6.5px;stroke:#000;stroke-width:1.5px}
   <!-- command list -->
   <!-- settings -->
   <div class="screen overlay" id="scr-settings">
-    <div class="bar"><button class="back" data-back><svg class="i" width="22" height="22"><use href="#i-back"/></svg>Back</button><div class="mid"><b style="font-family:var(--serif);font-size:19px">Settings</b></div><div class="end"></div></div>
+    <div class="bar"><button class="back" data-back><svg class="i" width="22" height="22"><use href="#i-back"/></svg><span id="set-back">Back</span></button><div class="mid"><b id="set-title" style="font-family:var(--serif);font-size:19px">Settings</b></div><div class="end"></div></div>
     <div class="list" id="settings"></div>
   </div>
 
@@ -1214,7 +1242,7 @@ function watchList(text) {
 function setWatch() {
   var words = watchWords = watchList(S.watch);
   var note = $("watchnote");
-  if (note) note.textContent = words.length ? "Highlighting: " + words.join(", ") : "No names set yet.";
+  if (note) note.textContent = watchNote();
   var src = words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|");
   watchRe = words.length ? new RegExp("(^|[^A-Za-z0-9])(" + src + ")(?![A-Za-z0-9])", "i") : null;
   watchReG = words.length ? new RegExp("(^|[^A-Za-z0-9])(" + src + ")(?![A-Za-z0-9])", "gi") : null;
@@ -2125,23 +2153,11 @@ function toggleFav(t) {
 }
 function cmdInput() { return document.querySelector('[data-comp="cmd"] input'); }
 function renderCmd() {
-  $("cmdchips").innerHTML = S.favs.map(function (f) { return '<button data-chip="' + esc(f) + '">' + esc(f) + "</button>"; }).join("");
-  $("cmdchips").hidden = !S.favs.length;
   var rows = cmdLog.slice(-40).map(function (l) { return '<div class="cl2 ' + l.kind + '"><span class="t">' + hhmm(l.ts) + "</span><span>" + esc(l.text) + "</span></div>"; });
   var pane = $("pane-cmd");
   pane.firstElementChild.innerHTML = rows.length ? rows.join("") : '<div class="empty">Replies show here.</div>';
   pane.scrollTop = pane.scrollHeight;
 }
-$("cmdchips").addEventListener("click", function (e) {
-  var c = e.target.closest("[data-chip]");
-  if (!c) return;
-  var t = c.dataset.chip;
-  if (NEEDS_ARGS.test(t)) {
-    var i = cmdInput(); i.value = t + " "; i.dispatchEvent(new Event("input")); i.focus();
-    return;
-  }
-  askSend(t);    // starred commands ask before sending, same as the list
-});
 // Commands that need something after them (an item, an amount) go in the box so you can finish typing.
 var NEEDS_ARGS = /^!(box|chef|lsstats|scroll|summitcalc|wspoints|ventures|config|summit|summitreward)$/;
 function cmdName(t) { return (t || "").replace(/^!/, "").split(/\s+/)[0].toLowerCase(); }
@@ -2297,8 +2313,8 @@ function tellPeers() {
 function renderTells() {
   var peers = tellPeers();
   var tb = status.save_tells ?
-    '<span class="bt">Saving tells is on.<button class="linkbtn" data-go="settings">Settings</button></span>' :
-    '<span class="bt">Tells clear when the bridge stops.<button class="linkbtn" data-go="settings">Save them</button></span>';
+    '<span class="bt">Saving tells is on.<button class="linkbtn" data-go="settings" data-open="chat">Settings</button></span>' :
+    '<span class="bt">Tells clear when the bridge stops.<button class="linkbtn" data-go="settings" data-open="chat">Save them</button></span>';
   $("ban-tells").innerHTML = S.tellsBan ? "" : '<div class="banner info dis">' + tb + '<button class="ax" data-bandis="tells" aria-label="Dismiss">&times;</button></div>';
   $("tells-list").innerHTML = peers.length ? peers.map(function (p) {
     var m = p.last, prev = (m.state === "failed" || m.failed) ? esc(m.reason || "Not delivered") : ((m.dir === "out" ? "&gt;&gt; " : "") + esc(plainBody(m.body)));
@@ -2604,20 +2620,20 @@ function renderAlerts() {
   odd.forEach(function (m) {
     h += card("vent", "var(--vent)", "Populox", m.ts, '<div class="abody">' + fmt(m.body) + "</div>", "vo|" + m.ts + "|" + (m.body || "").slice(0, 24));
   });
-  $("vent").innerHTML = onCatsEye() ? '<div class="sect">VENTURES</div>' + (h || '<div class="empty sm">No venture news yet.</div>') : "";
+  // A section shows only when it has something in it. A VNM that's up goes first, since it's on a timer; the rest
+  // go by their newest entry.
+  $("vent").innerHTML = onCatsEye() && h ? '<div class="sect">VENTURES</div>' + h : "";
 
   var men = msgs.filter(function (m) { return m._men; }).slice(-30).reverse();
   // Tap a mention to go to that moment in chat, the same as a search result.
-  $("mentions").innerHTML = '<div class="shead"><div class="sect">MENTIONS</div>' + (men.length ? '<span class="vt">Tap to go there</span>' : "") + "</div>" + (!watchRe ? '<div class="empty sm">Add your name in Settings.</div>' :
-    (men.length ? men.map(function (m) {
-      return card(CH[m.ch].icon, "var(--" + m.ch + ", var(--soft))", esc(m.name || CH[m.ch].full), m.ts, '<div class="abody">' + bodyHtml(m) + "</div>").replace('<div class="acard"', '<div class="acard tapcard" data-goto="' + esc(m.id) + '"');
-    }).join("") : '<div class="empty sm">Nothing yet.</div>'));
+  $("mentions").innerHTML = men.length ? '<div class="shead"><div class="sect">MENTIONS</div><span class="vt">Tap to go there</span></div>' + men.map(function (m) {
+    return card(CH[m.ch].icon, "var(--" + m.ch + ", var(--soft))", esc(m.name || CH[m.ch].full), m.ts, '<div class="abody">' + bodyHtml(m) + "</div>").replace('<div class="acard"', '<div class="acard tapcard" data-goto="' + esc(m.id) + '"');
+  }).join("") : "";
 
   // The x hides the visits shown (remembered on the phone); a new visit shows again.
   var baz = S.bazaar ? msgs.filter(function (m) { return m.ch === "bazaar" && !hid[noticeKey(m)]; }).slice(-20).reverse() : [];
-  $("bazaar").innerHTML = S.bazaar ? '<div class="sect">BAZAAR</div>' + (baz.length ?
-    card("bazaar", "var(--gold)", "Bazaar", baz[0].ts, baz.map(function (m) { return row(esc(m.body), baz.length > 1 ? m.ts : 0); }).join(""), baz.map(noticeKey).join(";;")) :
-    '<div class="empty sm">No visitors yet.</div>') : "";
+  $("bazaar").innerHTML = baz.length ? '<div class="sect">BAZAAR</div>' +
+    card("bazaar", "var(--gold)", "Bazaar", baz[0].ts, baz.map(function (m) { return row(esc(m.body), baz.length > 1 ? m.ts : 0); }).join(""), baz.map(noticeKey).join(";;")) : "";
 
   // Auction House sales. Shown only once one has come in; the x hides them like other notices.
   var sold = msgs.filter(function (m) { return m.ch === "sale" && !hid[noticeKey(m)]; }).slice(-20).reverse();
@@ -2625,10 +2641,17 @@ function renderAlerts() {
     card("bazaar", "var(--gold)", "Sold", sold[0].ts, sold.map(function (m) { return row(fmt(m.body), sold.length > 1 ? m.ts : 0); }).join(""), sold.map(noticeKey).join(";;")) : "";
 
   var n = msgs.filter(function (m) { return (m.ch === "server" || m.ch === "system") && !hid[noticeKey(m)]; }).reverse().slice(0, 60);
-  $("notices").innerHTML = '<div class="shead"><div class="sect">NOTICES</div>' + (n.length > 1 ? '<button class="linkbtn" data-dismiss="*">Clear all</button>' : "") + "</div>" +
-    (n.length ? n.map(function (m) {
+  $("notices").innerHTML = n.length ? '<div class="shead"><div class="sect">NOTICES</div>' + (n.length > 1 ? '<button class="linkbtn" data-dismiss="*">Clear all</button>' : "") + "</div>" +
+    n.map(function (m) {
       return card("bell", "var(--soft)", m.ch === "server" ? "Server" : "System", m.ts, '<div class="abody" style="white-space:pre-wrap">' + fmt(m.body) + "</div>", noticeKey(m));
-    }).join("") : '<div class="empty sm">Server messages show here.</div>');
+    }).join("") : "";
+
+  var newest = {vent: popped.length || active.length ? Infinity : Math.max.apply(null, [0].concat(over.concat(odd.map(function (m) { return {start: m.ts}; })).map(function (x) { return x.start; }))),
+    mentions: men.length ? men[0].ts : 0, bazaar: baz.length ? baz[0].ts : 0, sales: sold.length ? sold[0].ts : 0, notices: n.length ? n[0].ts : 0};
+  alertOrder(newest).forEach(function (id, i) { $(id).style.order = i; });
+  var any = ["vent", "mentions", "bazaar", "sales", "notices"].some(function (id) { return $(id).innerHTML; });
+  $("noalerts").innerHTML = (any ? "" : '<div class="empty">Nothing yet. ' + (onCatsEye() ? "VNMs, Auction House sales" : "Auction House sales") + " and server notices show up here.</div>") +
+    (watchRe ? "" : '<div class="addname"><span>Want to know when chat says your name?</span><button class="linkbtn" data-go="settings" data-open="alerts">Add your name</button></div>');
 
   var since = S.seenAlerts || 0, unseenMen = 0, other = false;
   msgs.forEach(function (m) {
@@ -2640,6 +2663,11 @@ function renderAlerts() {
   bd.hidden = curTab === "alerts" || !(unseenMen || other);
   bd.textContent = unseenMen ? String(Math.min(unseenMen, 99)) : "!";
   if (curTab === "alerts") S.seenAlerts = nowSec();
+}
+// Newest first. A tie keeps this order: ventures, mentions, sales, bazaar, notices.
+function alertOrder(newest) {
+  var ids = ["vent", "mentions", "sales", "bazaar", "notices"];
+  return ids.slice().sort(function (a, b) { return newest[a] === newest[b] ? ids.indexOf(a) - ids.indexOf(b) : newest[b] > newest[a] ? 1 : -1; });
 }
 // Keyed by time and text, not the bridge's message number: that number starts over each time the bridge starts,
 // so a hidden card could otherwise hide a different, new one later.
@@ -2705,67 +2733,129 @@ function srow(title, sub, right) { return '<div class="srow"><div class="m"><div
 var showQr = false, colorPicking = false;
 $("settings").addEventListener("click", function (e) { colorPicking = !!e.target.closest("[data-color]"); }, true);
 document.addEventListener("click", function (e) { if (!e.target.closest("#settings")) colorPicking = false; }, true);
+function phoneLink() { return location.origin + "/?t=" + encodeURIComponent(TOKEN); }
+// Settings is a menu with a page per group. setPages is the trail: ["menu", "look", "colors"]. setDirect: a page was
+// opened straight from somewhere else in the app, so Back returns there instead of to the menu.
+var setPages = ["menu"], setDirect = false, setTop = 0;
+function openSet(page, direct) {
+  if (!SET_PAGES[page]) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  colorPicking = false; showQr = false;
+  if (direct) { setPages = [page]; setDirect = true; }
+  else {
+    if (setPages.length === 1) setTop = $("settings").scrollTop;
+    setPages.push(page);
+    try { history.pushState({s: stack.length + setPages.length}, ""); } catch (e) { histOK = false; }
+  }
+  renderSettings(); $("settings").scrollTop = 0;
+}
+// Back inside Settings. False when there's no page to go back to, so Settings itself closes.
+function backSet() {
+  colorPicking = false;
+  if (setPages.length < 2) return false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  setPages.pop(); showQr = false;
+  renderSettings(); $("settings").scrollTop = setPages.length === 1 ? setTop : 0;
+  return true;
+}
+function snav(page, icon, title, sub, right) {
+  return '<button class="snav" data-page="' + page + '">' + (icon ? '<span class="stile"><svg width="21" height="21"><use href="#i-' + icon + '"/></svg></span>' : "") +
+    '<span class="m"><b>' + title + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + (right || "") + '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+}
+function sbtn(act, label, bad) { return '<button class="' + (bad ? "dangerbtn" : "linkbtn") + '" data-act="' + act + '">' + label + "</button>"; }
+function code(t) { return '<span class="code">' + t + "</span>"; }
+function qrHtml() { return showQr ? '<div id="qrbox"></div><div class="sfoot" style="text-align:center;word-break:break-all">' + esc(phoneLink()) + "</div>" : ""; }
+function skinName() { return SKIN_LABEL[S.skin] || (S.skin === "midnight" ? "Midnight" : "Classic"); }
+// Notes under the two text boxes show only when something typed there can't be used.
+function typedList(t) { return String(t || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); }
+function watchNote() { return typedList(S.watch).length > watchList(S.watch).length ? "Using: " + (watchList(S.watch).join(", ") || "none") + ". Letters only, 2 to 15 each." : ""; }
+function emoNote() { return S.emoticons && typedList(S.emoticons).length > emoList().length ? "Using: " + emoList().join("  ") : ""; }
+function previewBox() { return '<div class="preview">' + previewHtml() + "</div>"; }
+var SET_PAGES = {
+  menu: ["Settings", function () {
+    return '<div class="scard' + (connected ? " on" : "") + '"><i></i><div class="m"><b>' + (connected ? "Connected" : "Not connected") + "</b><small>" +
+      (!connected ? "Type " + code("/pchat") + " in game to check the bridge." : (status.char ? esc(status.char) + (onCatsEye() ? " on CatsEyeXI" : " on another server") : "Waiting for the game")) + "</small></div>" +
+      sbtn("qr", showQr ? "Hide QR" : "Show QR") + "</div>" + qrHtml() +
+      snav("look", "look", "Appearance", skinName() + (S.skin === "game" ? "" : isCompact() ? ", compact" : ", comfortable")) +
+      snav("alerts", "names", "Alerts", esc(watchWords.join(", ")) || "Add your name") +
+      snav("chat", "keys", "Chat", status.save_tells ? "Saving tells" : "Not saving tells") +
+      snav("link", "wifi", "Connection", "QR code, server") +
+      snav("backup", "save", "Backup", "Saved on the bridge") +
+      snav("about", "info", "About", status.version ? "Version " + esc(status.version) : "") +
+      '<div class="sbug"><span>Found a bug? Send Charta the details. No chat or link in them.</span>' + sbtn("debug", "Copy details") + "</div>";
+  }],
+  look: ["Appearance", function () {
+    // Midnight is out of the picker but still works for anyone who has it saved, so it shows only for them.
+    // A changed skin gets a dot. The preview redraws as you change things.
+    return previewBox() + srow("Skin", "", skinSegs()) +
+      (S.skin === "yuna" ? '<div class="skinnote">Inspired by Yunas&#39;s YunaUI. Unofficial, so send any issues to Charta, <b>not Yunas</b>.</div>' : "") +
+      srow("Font", "", segs("font", [["readable", "Readable"], ["classic", "Plain"]], S.font)) +
+      (S.skin === "game" ? "" : srow("Spacing", "", segs("density", [["comfortable", "Comfortable"], ["compact", "Compact"]], S.density))) +
+      // Comfortable already puts the time on the name row, so there Column and Inline look the same: just On / Off.
+      srow("Timestamps", "", isCompact() ? segs("times", [["column", "Column"], ["inline", "Inline"], ["off", "Off"]], S.times)
+        : segs("times", [[S.times === "off" ? "column" : S.times, "On"], ["off", "Off"]], S.times)) +
+      srow("Colored text", "Messages match their channel", tog(S.channelText, "channelText")) +
+      snav("colors", "", "Channel colors", "", '<span class="sdots">' + CHAT_CH.slice(0, 6).map(function (c) { return '<i style="background:' + colorOf(c) + '"></i>'; }).join("") + "</span>") +
+      (lookEdited(S.skin) ? srow("Reset " + skinName(), "Back to how it came", sbtn("resetlook", "Reset")) : "") +
+      '<div class="sect">ALL SKINS</div>' +
+      srow("Text size", "", segs("size", [["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"]], S.size)) +
+      srow("Clock", "", segs("clock", [["12", "12-hour"], ["24", "24-hour"]], S.clock || "12"));
+  }],
+  colors: ["Channel colors", function () {
+    return previewBox() + CHAT_CH.map(function (c) { return srow(ico(CH[c].icon, 16, "margin-right:8px;vertical-align:-2px") + CH[c].full, "", '<input type="color" class="swatch" data-color="' + c + '" value="' + colorOf(c) + '" aria-label="' + CH[c].full + ' color">'); }).join("");
+  }],
+  alerts: ["Alerts", function () {
+    return '<div class="srow col"><div class="m"><div>Your names</div><small>Get flagged when chat says one. Up to 3, with commas.</small></div>' +
+      '<input class="field" id="watchin" placeholder="Shantotto, Totto" aria-label="Your names" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(S.watch || "") + '">' +
+      '<small id="watchnote" style="color:var(--mute)">' + esc(watchNote()) + "</small></div>" +
+      srow("Calls", "", segs("calls", [["off", "Off"], ["highlight", "Highlight"], ["badge", "Badge"]], S.calls)) +
+      srow("Bazaar visitors", "", tog(S.bazaar, "bazaar"));
+  }],
+  chat: ["Chat", function () {
+    return '<div class="sect">KEYBOARD</div>' +
+      srow("Auto-capitalize", "", tog(S.caps, "caps")) +
+      srow("Autocorrect", "Trips on words like Jeuno", tog(S.autocorrect, "autocorrect")) +
+      '<div class="srow col"><div class="m"><div>Emoticons</div><small>Up to 20, with commas. No emoji.</small></div>' +
+      '<input class="field" id="emoin" placeholder="' + esc(EMO_DEFAULT.join(", ")) + '" aria-label="Emoticons" maxlength="400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(S.emoticons || EMO_DEFAULT.join(", ")) + '">' +
+      '<small id="emonote" style="color:var(--mute)">' + esc(emoNote()) + "</small></div>" +
+      srow("Default emoticons", "", sbtn("emoreset", "Reset")) +
+      '<div class="sect">HISTORY</div>' +
+      srow("Lines per channel", "", segs("scrollback", [["1", "500"], ["2", "1,000"], ["4", "2,000"]], String(S.scrollback || 1))) +
+      srow("Save tells", "Last 50 per person", tog(status.save_tells, "save_tells")) +
+      srow("Saved tells", "", sbtn("clear", "Delete", true)) +
+      '<div class="sect">BG-WIKI</div>' +
+      srow('Search every <span class="bo">{</span>phrase<span class="bc">}</span>', "Off means items only", tog(S.wikiAll, "wikiAll"));
+  }],
+  link: ["Connection", function () {
+    return srow("QR code", "Scan it to add a phone", sbtn("qr", showQr ? "Hide" : "Show")) + qrHtml() +
+      '<div class="sect">TYPE THESE IN GAME</div>' +
+      srow("Change server", onCatsEye() ? "Now on CatsEyeXI" : "Now on Other server. No ! commands or CatsEye alerts.", code("/pchat server")) +
+      srow("Start with the game", "Tick it in the window", code("/pchat")) +
+      srow("Replace your link", "If someone else saw it. Then scan the new QR and redo your Home Screen shortcut.", code("/pchat newlink"));
+  }],
+  backup: ["Backup", function () {
+    return srow("Save a copy", "", sbtn("export", "Export")) +
+      srow("Load a copy", "", sbtn("import", "Import")) +
+      '<input type="file" id="importin" accept="application/json,.json" hidden>' +
+      (status.prev_settings ? srow("Settings before the update", "", sbtn("restoreprev", "Restore")) : "") +
+      srow("Reset settings", "Keeps your names, tells and link", sbtn("resetall", "Reset", true));
+  }],
+  about: ["About", function () {
+    return srow("phonechatXI " + esc(status.version || ""), "Made by Charta", "") +
+      srow("Privacy", "Chat stays on your home network. Websites open only when you choose to open them.", "") +
+      srow("Yunas skin", "Unofficial, inspired by Yunas's YunaUI (github.com/YunasXI/yunaui). Send issues to Charta, <b>not Yunas</b>. No YunaUI code or images. Font: TeX Gyre Adventor (GUST Font License).", "") +
+      srow("Build", esc(status.build || "Unknown"), "");
+  }]
+};
 function renderSettings() {
   if (colorPicking) return;
   var ae = document.activeElement;
   if (ae && (ae.id === "watchin" || ae.id === "emoin")) return;          // don't redraw under the reader's thumb
-  var link = location.origin + "/?t=" + encodeURIComponent(TOKEN);
-  var h = '<div class="sect">CONNECTION</div>' +
-    srow("Bridge", connected ? "Connected" + (status.version ? " &middot; " + esc(status.version) : "") + (status.char ? " &middot; " + esc(status.char) : "") : "Not connected", '<button class="linkbtn" data-act="qr">' + (showQr ? "Hide QR" : "Show QR") + "</button>") +
-    (showQr ? '<div id="qrbox"></div><div class="sfoot" style="text-align:center;word-break:break-all">' + esc(link) + "</div>" : "") +
-    srow("Server", (onCatsEye() ? "CatsEyeXI." : "Other server: chat, tells and emotes only. No ! commands or CatsEye alerts.") + " Change it in game with <span class=\"code\">/pchat server</span>.", "") +
-    srow("Start with the game", "Turn on in the <span class=\"code\">/pchat</span> window.", "") +
-    srow("Replace phone link", "If someone saw your link or QR, make a new one in the <span class=\"code\">/pchat</span> window or with <span class=\"code\">/pchat newlink</span>. Then scan the new QR and redo your Home Screen shortcut.", "") +
-    '<div class="sect">CALLS</div>' +
-    srow("When a call comes in", "", segs("calls", [["off", "Off"], ["highlight", "Highlight"], ["badge", "Badge"]], S.calls)) +
-    '<div class="sect">ALERTS</div>' +
-    '<div class="srow col"><div class="m"><div>Mentions</div><small>Up to 3 names or nicknames, letters only, separated by commas. Highlighted in chat and listed in Alerts.</small></div>' +
-    '<input class="field" id="watchin" placeholder="e.g. Shantotto, Totto" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(S.watch || "") + '">' +
-    '<small id="watchnote" style="color:var(--mute)">' + (watchWords.length ? "Highlighting: " + esc(watchWords.join(", ")) : "No names set yet.") + "</small></div>" +
-    srow("Bazaar visits", "Listed in Alerts when someone browses your bazaar.", tog(S.bazaar, "bazaar")) +
-    '<div class="sect">TYPING</div>' +
-    srow("Capitalize first letter", "Most people type lowercase in game.", tog(S.caps, "caps")) +
-    srow("Autocorrect", "Leave off so game words like Jeuno aren't changed.", tog(S.autocorrect, "autocorrect")) +
-    '<div class="srow col"><div class="m"><div>Your emoticons</div><small>Shown under the :) button, in this order. Up to 20, separated by commas. Keyboard characters only, no emoji.</small></div>' +
-    '<input class="field" id="emoin" placeholder="' + esc(EMO_DEFAULT.join(", ")) + '" maxlength="400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(S.emoticons || EMO_DEFAULT.join(", ")) + '">' +
-    '<div style="display:flex;align-items:center;gap:10px"><small id="emonote" style="color:var(--mute);flex:1">Showing: ' + esc(emoList().join("  ")) + '</small><button class="linkbtn" data-act="emoreset">Reset to defaults</button></div></div>' +
-    '<div class="sect">BG-WIKI</div>' +
-    srow("BG-Wiki for all auto-translate", "Hold a line to search BG-Wiki for any auto-translate. They're all treated the same, so phrases like Thank you get a search too.", tog(S.wikiAll, "wikiAll")) +
-    '<div class="sect">PRIVACY</div>' +
-    srow("Remember tells", "Last 50 lines per person, on the bridge.", tog(status.save_tells, "save_tells")) +
-    srow("Clear saved tells", "", '<button class="dangerbtn" data-act="clear">Clear</button>') +
-    '<div class="sect">APPEARANCE</div>' +
-    // Midnight is out of the picker but still works for anyone who has it saved, so it shows only for them.
-    // A changed skin gets a dot. The preview stands in for descriptions: it redraws as you change things.
-    srow("Skin", "", skinSegs()) +
-    (S.skin === "yuna" ? '<div class="skinnote">Inspired by Yunas&#39;s YunaUI. Unofficial, so send any issues to Charta, <b>not Yunas</b>.</div>' : "") +
-    '<div class="preview">' + previewHtml() + "</div>" +
-    srow("Font", "", segs("font", [["readable", "Readable"], ["classic", "Plain"]], S.font)) +
-    (S.skin === "game" ? "" : srow("Density", "", segs("density", [["comfortable", "Comfortable"], ["compact", "Compact"]], S.density))) +
-    // Comfortable already puts the time on the name row, so there Column and Inline look the same: just On / Off.
-    srow("Times", "", isCompact() ? segs("times", [["column", "Column"], ["inline", "Inline"], ["off", "Off"]], S.times)
-      : segs("times", [[S.times === "off" ? "column" : S.times, "On"], ["off", "Off"]], S.times)) +
-    srow("Color message text", "", tog(S.channelText, "channelText")) +
-    '<div class="subsect">Channel colors</div>' +
-    CHAT_CH.map(function (c) { return srow(ico(CH[c].icon, 16, "margin-right:8px;vertical-align:-2px") + CH[c].full, "", '<input type="color" class="swatch" data-color="' + c + '" value="' + colorOf(c) + '" aria-label="' + CH[c].full + ' color">'); }).join("") +
-    (lookEdited(S.skin) ? srow("Reset " + (SKIN_LABEL[S.skin] || "skin") + " to default", "", '<button class="linkbtn" data-act="resetlook">Reset</button>') : "") +
-    '<div class="subsect">On every skin</div>' +
-    srow("Text size", "", segs("size", [["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"]], S.size)) +
-    srow("Clock", "", segs("clock", [["12", "12-hour"], ["24", "24-hour"]], S.clock || "12")) +
-    srow("Scrollback", "Lines kept per channel", segs("scrollback", [["1", "500"], ["2", "1,000"], ["4", "2,000"]], String(S.scrollback || 1))) +
-    '<div class="sect">BACKUP</div>' +
-    srow("Your settings", "Saved on the bridge too, so a new phone gets them.", '<button class="linkbtn" data-act="export">Export</button><button class="linkbtn" data-act="import" style="margin-left:8px">Import</button>') +
-    '<input type="file" id="importin" accept="application/json,.json" hidden>' +
-    (status.prev_settings ? srow("Before the last update", "Your settings as they were before updating.", '<button class="linkbtn" data-act="restoreprev">Restore</button>') : "") +
-    srow("Reset settings", "Start over with the defaults.", '<button class="dangerbtn" data-act="resetall">Reset</button>') +
-    '<div class="sect">ABOUT</div>' +
-    srow("phonechatXI " + esc(status.version || ""), "Made by Charta", "") +
-    srow("Build", esc(status.build || "Unknown"), "") +
-    srow("Yunas skin", "Inspired by Yunas's YunaUI (github.com/YunasXI/yunaui). Unofficial, so send any issues to Charta, <b>not Yunas</b>. It copies the look only, no YunaUI code or images. Chat text in this skin uses TeX Gyre Adventor (GUST Font License).", "") +
-    srow("Your data", "Your chat stays on your home network. It only opens an outside page when you ask: a BG-Wiki search from the hold menu (items, or every auto-translate if you turn that on), or a web address from chat after you confirm it.", "") +
-    srow("Something wrong?", "Copies details for a bug report, without your phone link or any chat.", '<button class="linkbtn" data-act="debug">Copy debug info</button>') +
-    '<div style="height:28px"></div>';
+  var page = setPages[setPages.length - 1] || "menu", h = SET_PAGES[page][1]();
+  $("set-title").textContent = SET_PAGES[page][0];
+  $("set-back").textContent = setPages.length === 2 && !setDirect ? "Settings" : "Back";
   $("settings").innerHTML = h;
+  var link = phoneLink();
   if (showQr && window.qrcode) {
     try { var q = qrcode(0, "M"); q.addData(link); q.make(); $("qrbox").innerHTML = '<img alt="QR code for your phone link" style="display:block;width:100%;height:auto;image-rendering:pixelated" src="' + q.createDataURL(6, 2) + '">'; } catch (e) {}
   }
@@ -2776,9 +2866,10 @@ function loadQr(cb) {
 }
 $("settings").addEventListener("change", function (e) {
   if (e.target.id === "importin") { if (e.target.files[0]) importPrefs(e.target.files[0]); return; }
-  if (e.target.id === "emoin") { S.emoticons = e.target.value; save(); refreshEmo(); e.target.blur(); render(); return; }
+  if (e.target.id === "emoin") { S.emoticons = e.target.value; save(); refreshEmo(); e.target.blur(); setTimeout(render, 400);   // later: a redraw now would swallow the tap that left the box
+    return; }
   if (e.target.id !== "watchin") return;
-  S.watch = e.target.value; save(); setWatch(); e.target.blur(); render();
+  S.watch = e.target.value; save(); setWatch(); e.target.blur(); setTimeout(render, 400);
 });
 $("settings").addEventListener("keydown", function (e) {
   if ((e.target.id === "watchin" || e.target.id === "emoin") && e.key === "Enter") e.target.blur();
@@ -2788,7 +2879,7 @@ $("settings").addEventListener("input", function (e) {
   if (e.target.id === "watchin") { S.watch = e.target.value; save(); setWatch(); schedule(); return; }
   if (e.target.id === "emoin") {
     S.emoticons = e.target.value; save(); refreshEmo();
-    var en = $("emonote"); if (en) en.textContent = "Showing: " + emoList().join("  ");
+    var en = $("emonote"); if (en) en.textContent = emoNote();
     return;
   }
   var c = e.target.closest("[data-color]");
@@ -2801,6 +2892,8 @@ $("settings").addEventListener("input", function (e) {
   applyColors(); save(); schedule();
 });
 $("settings").addEventListener("click", function (e) {
+  var pg = e.target.closest("[data-page]");
+  if (pg) { openSet(pg.dataset.page); return; }
   var t = e.target.closest("[data-set]");
   if (t) {
     var k = t.dataset.set;
@@ -2838,11 +2931,11 @@ $("settings").addEventListener("click", function (e) {
   if (a.dataset.act === "import") { $("importin").click(); return; }
   if (a.dataset.act === "qr") { showQr = !showQr; loadQr(render); render(); }
   if (a.dataset.act === "clear") {
-    openSheet('<div class="grab"></div><div class="shead"><div class="sect">CLEAR SAVED TELLS?</div></div><div class="sfoot">This deletes the saved tell files on the bridge. Tells from this session stay until the bridge stops.</div><div class="sbtns"><button class="sec" data-sb="x">Cancel</button><button class="pri" data-sb="ok" style="background:var(--bad)">Clear</button></div>', function (e2) {
+    openSheet('<div class="grab"></div><div class="shead"><div class="sect">DELETE SAVED TELLS?</div></div><div class="sfoot">This deletes the saved tell files on the bridge. Tells from this session stay until the bridge stops.</div><div class="sbtns"><button class="sec" data-sb="x">Cancel</button><button class="pri" data-sb="ok" style="background:var(--bad)">Clear</button></div>', function (e2) {
       var b = e2.target.closest("[data-sb]");
       if (!b) return;
       closeSheet();
-      if (b.dataset.sb === "ok") api("/api/tells/clear", {}).then(function (j) { toast(j.ok ? "Saved tells cleared." : (j.error || "Could not clear.")); }).catch(function () { toast("The bridge didn't answer."); });
+      if (b.dataset.sb === "ok") api("/api/tells/clear", {}).then(function (j) { toast(j.ok ? "Saved tells deleted." : (j.error || "Could not delete.")); }).catch(function () { toast("The bridge didn't answer."); });
     });
   }
 });
@@ -2885,7 +2978,7 @@ function showCseg() {
 function go(name) {
   var el = $("scr-" + name);
   if (!el) return;
-  if (name === "settings") refreshStatus();
+  if (name === "settings") { setPages = ["menu"]; setDirect = false; setTop = 0; showQr = false; $("settings").scrollTop = 0; refreshStatus(); }
   stack.push(name);
   var top = 0;   // above whatever is open now, so Search from a tell thread isn't hidden behind it
   document.querySelectorAll('[id^="scr-"].open').forEach(function (o) { if (o !== el) top = Math.max(top, +o.style.zIndex || 0); });
@@ -2897,6 +2990,7 @@ function go(name) {
   if (name === "search" && !findQ) $("findq").focus();
 }
 function back() {
+  if (stack[stack.length - 1] === "settings" && backSet()) return;
   markOpenRead();
   var name = stack.pop();
   if (!name) return;
@@ -2913,7 +3007,7 @@ document.addEventListener("click", function (e) {
   if (e.target.closest("[data-holdok]")) { S.holdTip = true; save(); render(); return; }
   if (e.target.closest("[data-bandis]")) { S.tellsBan = true; save(); render(); return; }
   var g = e.target.closest("[data-go]");
-  if (g) { go(g.dataset.go); return; }
+  if (g) { go(g.dataset.go); if (g.dataset.open) openSet(g.dataset.open, true); return; }
   if (e.target.closest("[data-back]")) { if (stack.length) { if (histOK) history.back(); else back(); } }
   if (e.target.closest("a")) return;
   var gt = e.target.closest("[data-goto]");

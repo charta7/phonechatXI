@@ -3,7 +3,7 @@
 > [!NOTE]
 > **v1.1.3 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
-> 1.1.3 is bug fixes for 1.1.2, plus an Edit button for lines that didn't go through: on CatsEyeXI it reads and sends the same things.
+> 1.1.3 is bug fixes for 1.1.2, a cleaner Settings, and an Edit button for lines that didn't go through: on CatsEyeXI it reads and sends the same things.
 >
 > What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md). v1.1.1 was a GitHub-only release, and 1.1.2 replaces it.
 
@@ -43,7 +43,7 @@ It's built for a phone screen: play on the handheld or PC, read and type on the 
 - Tap a name to start a tell, or a line to reply on its channel. Nothing sends until you press send.
 - Search: the magnifier on Chat or Tells finds a name or word across channels. Narrow it with the channel chips, tap a result to jump there, then "Back to live". It only searches chat the page has already loaded.
 - Catching up: a "New" line marks where you left off. Long-press a line to copy it or search for who said it. Tap a mention in Alerts to go to it.
-- Linked items (`{{Suppanomimi}}`): long-press the line and pick "Search BG-Wiki for Suppanomimi", or click the item on a computer. Turn on BG-Wiki for all auto-translate in Settings to get this for any auto-translate phrase, up to 3 per line.
+- Linked items (`{{Suppanomimi}}`): long-press the line and pick "Search BG-Wiki for Suppanomimi", or click the item on a computer. Turn on "Search every {phrase}" in Settings > Chat to get this for any auto-translate phrase, up to 3 per line.
 - Web addresses in chat are plain text and never open on a tap. On a touch screen, long-press the line for "Open <site>". It always asks first, showing the site name in bold and the full address, so a look-alike stands out. Only `http://`, `https://` and `www.` addresses are offered, never ones with a login in them.
 - Mentions: your name or nicknames (up to 3) are highlighted in chat and collected in Alerts. Emotes and yell don't count.
 - The LS message of the day is pinned above chat, with an × to hide it.
@@ -189,12 +189,12 @@ If the game closes or freezes, or the addon is unloaded, the bridge window and t
 | Someone saw your link or QR code | Make a new link with `/pchat newlink` (see [In-game commands](#in-game-commands)). Deleting a shortcut alone doesn't stop the old link. |
 | Top of the page is blurry in the Home Screen app (iOS 26 or later) | Remove the Home Screen shortcut and add it again from Safari. iOS keeps the old status bar setting until you do. |
 | Page says "This link was replaced" | Scan the new QR code, then replace your Home Screen shortcut. |
-| Something else | In Settings, tap Copy debug info and paste it into a [bug report](../../issues/new/choose) or the phonechatXI thread on the CatsEyeXI Discord. |
+| Something else | In Settings, tap Copy details and paste it into a [bug report](../../issues/new/choose) or the phonechatXI thread on the CatsEyeXI Discord. |
 
 ## Privacy
 
 - The bridge holds chat in memory, which clears when it stops. Chat also passes through a feed file, and lines you send through an outbox file, both in the phonechat folder. Both are emptied the next time the bridge starts, and the addon empties the feed file when it loads.
-- Tells are saved only if you turn on Remember tells: the last 50 lines per person, on the bridge, deleted with Clear saved tells. No other chat is saved.
+- Tells are saved only if you turn on Save tells (Settings > Chat): the last 50 lines per person, on the bridge, deleted with Delete next to Saved tells. No other chat is saved.
 - Phone settings (views, colors, skins, favorites) are saved on the bridge in `phone-settings.json`, so a new shortcut picks them up. No chat goes in that file.
 - Your mention names, read tells, last tell recipient and cleared alerts stay on the phone only. They're never sent to the bridge or exported, so type your name again on a new phone or shortcut.
 - `/pchat debug` is for bug reports and is off by default. While it's on, the addon writes every line the game shows to `debug-<Character>.log` in the phonechat folder, including combat, linkshell and tells. That file is never sent anywhere, stops at 2 MB (plus one older copy), and is yours to delete. Turn debug off when you're done.
@@ -219,7 +219,7 @@ Not sure if a change counts? Ask staff first.
 
 phonechatXI is for chat: reading it on your phone and typing messages without fighting a controller. The emotes and server commands are there because staff reviewed them with 1.0.0. The command list only grows with read-only commands from the server's own list, like `!moolix`. There are no plans for other commands, addon controls or macros unless CatsEyeXI staff ask for them.
 
-- Bugs: open a [bug report](../../issues/new/choose) or post in the phonechatXI thread on the CatsEyeXI Discord, and paste the text from Settings, Copy debug info. It doesn't include your phone link or any chat.
+- Bugs: open a [bug report](../../issues/new/choose) or post in the phonechatXI thread on the CatsEyeXI Discord, and paste the text from Settings, Copy details. It doesn't include your phone link or any chat.
 - Phone bugs come first. Something that only happens in a desktop or tablet browser may wait, so say which device and browser you're on.
 - I read requests, but most of my time goes to bugs, so no promises on timing. Anything that changes what it reads from the game or sends to it needs CatsEyeXI staff review first.
 
