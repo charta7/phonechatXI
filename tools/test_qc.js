@@ -179,7 +179,8 @@ console.log('PASS: dark message colors lighten; white is preserved');
 // Search chips: counts cover every match; picking a channel narrows the list.
 {
   const f={CHAT_CH:['ls1','party','tell'],S:{master:{ls1:true,party:true,tell:true},views:[{ch:{ls1:true,party:true,tell:true}}]}};
-  vm.createContext(f); vm.runInContext(extract('function searchable(', 'function findSnippet('),f);
+  vm.createContext(f); vm.runInContext(extract('function plainBody(', 'function copyText(')+extract('function searchable(', 'function findSnippet('),f);
+  assert.equal(f.findHits('want ridill',[{id:9,ch:'ls1',name:'A',dir:'in',body:'want {{Ridill}}'}],5,'').hits[0].at,0);
   const L=[{id:1,ch:'ls1',name:'A',dir:'in',body:'kraken'},{id:2,ch:'party',name:'B',dir:'in',body:'kraken'},{id:3,ch:'party',name:'C',dir:'in',body:'Kraken'}];
   let r=f.findHits('kraken',L,1,'party'); assert.equal(r.counts.ls1,1); assert.equal(r.counts.party,2); assert.deepEqual(r.hits.map(h=>h.m.id),[3]); assert.equal(r.more,true);
   r=f.findHits('kraken',L,10,''); assert.equal(r.hits.length,3);

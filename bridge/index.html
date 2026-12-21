@@ -1244,6 +1244,7 @@ function onMsg(m) {
   }
   if (byId[m.id]) return;
   byId[m.id] = m;
+  if (m.char && !m.saved && !status.char) { status.char = m.char; refreshStatus(); }   // chat is coming in: the game is here
   m._men = isMention(m);
   msgs.push(m);
   if (m.pid && pend[m.pid]) { delete pend[m.pid]; }
@@ -2300,7 +2301,7 @@ function renderTells() {
     '<span class="bt">Tells clear when the bridge stops.<button class="linkbtn" data-go="settings">Save them</button></span>';
   $("ban-tells").innerHTML = S.tellsBan ? "" : '<div class="banner info dis">' + tb + '<button class="ax" data-bandis="tells" aria-label="Dismiss">&times;</button></div>';
   $("tells-list").innerHTML = peers.length ? peers.map(function (p) {
-    var m = p.last, prev = (m.state === "failed" || m.failed) ? esc(m.reason || "Not delivered") : ((m.dir === "out" ? "&gt;&gt; " : "") + esc(m.body));
+    var m = p.last, prev = (m.state === "failed" || m.failed) ? esc(m.reason || "Not delivered") : ((m.dir === "out" ? "&gt;&gt; " : "") + esc(plainBody(m.body)));
     return '<button class="lrow" data-thread="' + esc(p.name) + '"><div class="av">' + esc(p.name.charAt(0).toUpperCase()) + '</div><div class="lmain"><div class="ltop"><b>' + esc(p.name) + (p.saved ? '<span class="tag">SAVED</span>' : "") + "</b><span>" + hhmm(m.ts) + '</span></div><div class="lsub' + (p.failed ? " bad" : "") + '">' + prev + "</div></div>" + (p.unread ? '<span class="cnt">' + p.unread + "</span>" : "") + "</button>";
   }).join("") : '<div class="empty">No tells yet.</div>';
   var total = peers.reduce(function (n, p) { return n + p.unread; }, 0);
@@ -2337,7 +2338,7 @@ function findHits(q, list, max, only) {
   for (var i = list.length - 1; i >= 0; i--) {   // newest first
     var m = list[i];
     if (CHAT_CH.indexOf(m.ch) < 0 || !searchable(m.ch)) continue;
-    var at = (m.body || "").toLowerCase().indexOf(q);
+    var at = plainBody(m.body).toLowerCase().indexOf(q);   // the text as shown, without the item braces
     var who = m.ch === "tell" || m.dir !== "out" ? (m.name || "") : "";
     if (at < 0 && who.toLowerCase().indexOf(q) < 0) continue;
     counts[m.ch] = (counts[m.ch] || 0) + 1;   // every match counts, for the channel chips
@@ -2378,7 +2379,7 @@ function renderFind() {
     else html = chips + '<div class="findnote">' + (r.more ? "Newest " + FIND_MAX + " results. Type more to narrow it down." : r.hits.length + (r.hits.length === 1 ? " result" : " results") + ", newest first.") + "</div>" +
       r.hits.map(function (h) {
         var m = h.m, c = CH[m.ch], who = findWho(m);
-        return '<button class="hit" data-hit="' + esc(m.id) + '" style="--c:' + c.c + '">' + ico(c.icon, 18) + '<div class="hm"><div class="hh"><b>' + c.label + (who ? " &middot; " + who : "") + '</b><span class="t">' + dayLabel(m.ts) + '</span></div><div class="hs">' + findSnippet(m.body, h.at, q.length) + "</div></div></button>";
+        return '<button class="hit" data-hit="' + esc(m.id) + '" style="--c:' + c.c + '">' + ico(c.icon, 18) + '<div class="hm"><div class="hh"><b>' + c.label + (who ? " &middot; " + who : "") + '</b><span class="t">' + dayLabel(m.ts) + '</span></div><div class="hs">' + findSnippet(plainBody(m.body), h.at, q.length) + "</div></div></button>";
       }).join("");
   }
   if (html !== box._html) { box._html = html; box.innerHTML = html; }

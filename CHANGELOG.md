@@ -16,6 +16,8 @@ Bug fixes, and an Edit button for lines that didn't go through. On CatsEyeXI the
 - On Windows, a very long session could show old lines again.
 - A web page open on the computer running the bridge could make it replace your phone link. It couldn't read chat or send anything. That's closed.
 - If the computer got a new network address while the bridge was running, the QR code in `/pchat` still showed the old one until a restart. It now updates within a few seconds. You still need to scan it again and remake the Home Screen shortcut.
+- "Waiting for the game" could stay up for half a minute after chat had started coming in. It now goes away with the first line.
+- Item names showed raw braces, like {{Ridill}}, in the Tells list and in search results.
 - Tapping Retry on a line in Chat could also aim the box at that line, or open the tell. It only retries now.
 
 ### Unsent lines
