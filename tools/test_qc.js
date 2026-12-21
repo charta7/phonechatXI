@@ -66,7 +66,7 @@ console.log('PASS: dark message colors lighten; white is preserved');
 // Search: every channel at once, newest first, hidden channels left out, capped; and the pane window around a hit.
 {
   const f={CHAT_CH:['ls1','ls2','party','tell','say'],S:{master:{ls1:true,ls2:false,party:true,tell:true,say:true},views:[{ch:{ls1:true,ls2:true,party:true,tell:true,say:true}}]},esc:s=>String(s).replace(/</g,'&lt;')};
-  vm.createContext(f); vm.runInContext(extract('function searchable(', 'function findWho('),f);
+  vm.createContext(f); vm.runInContext(extract('function plainBody(', 'function copyText(')+extract('function searchable(', 'function findWho('),f);
   const L=[{id:1,ch:'ls1',name:'Wren',dir:'in',body:'anyone seen a Kraken Club?'},{id:2,ch:'system',body:'kraken'},{id:3,ch:'ls2',name:'A',dir:'in',body:'kraken'},
     {id:4,ch:'tell',name:'Kraken',dir:'out',body:'hello'},{id:5,ch:'party',name:'Me',dir:'out',body:'no match'},{id:6,ch:'party',name:'Bo',dir:'in',body:'KRAKEN pls'}];
   let r=f.findHits(' kraken ',L,10); assert.deepEqual(r.hits.map(h=>h.m.id),[6,4,1]); assert.equal(r.hits[0].at,0); assert.equal(r.hits[1].at,-1); assert.equal(r.more,false);
