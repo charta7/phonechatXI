@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/header.png" alt="phonechatXI" width="640"></p>
 
 > [!NOTE]
-> **v1.1.3 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
+> **v1.1.3 is the in progress version.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
 > 1.1.3 is bug fixes for 1.1.2, a cleaner Settings, and an Edit button for lines that didn't go through: on CatsEyeXI it reads and sends the same things.
 >
