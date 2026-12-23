@@ -4,6 +4,10 @@
 > **v1.1.2 is the current version, and it's waiting on CatsEyeXI staff approval.** Add-ons are now reviewed through ffxiprivateservers.com, and there's no date yet. Until it's approved, [v1.1.0](https://github.com/charta7/phonechatXI/releases/tag/v1.1.0) is the approved version. CatsEyeXI staff reviewed it in November 2026.
 >
 > What 1.1.2 changes on the game side: Auction House sales and Summit of the Stars perks now reach the phone (from the same server notices it already reads), there's one new command from the server's own list (`!bond`), and every `!` command asks before it sends. Everything else is on the phone. See the [changelog](CHANGELOG.md). v1.1.1 was a GitHub-only release, and 1.1.2 replaces it.
+>
+> **Known issues in 1.1.2 (fixed in the next version)**
+> - If chat stops showing after you restart the bridge, reload the page on your phone.
+> - The bridge can turn off when your Deck or PC wakes from sleep. Start it again with `/pchat start`.
 
 # phonechatXI
 
